@@ -31,7 +31,6 @@
     if (to === 'AU' || to === 'NZ') {
       const groups = to === 'AU' ? data.auGroup : data.nzGroup, group = +Object.keys(groups).find(g => groups[g].has(from)) || 0, s = to.toLowerCase();
       if (to === 'AU' && (from === 'NF' || from === 'CC')) return null; // own rules, not read
-      if (to === 'AU' && group === 2 && species !== 'cat') return null; // only the cat guide could be read
       return { set: s, group, refused: !group, doc: 'cert', rabies: group === 3, blood: group === 3, worm: false };
     }
     if (to === 'LK') return { set: 'lk', unsure: true, doc: 'cert', blood: false, worm: false };
@@ -105,7 +104,7 @@
     if (south(f.rule)) {
       const land = f.rule.set === 'au' ? 'Australia' : 'New Zealand';
       return f.rule.group === 1
-        ? { level: 'part', title: 'Yes, and without quarantine', text: 'Pets that qualify travel between Australia and New Zealand without an import permit. You need treatments and an official certificate. Ask the airline how your pet must fly.' }
+        ? { level: 'part', title: 'Yes, and without quarantine', text: 'Pets that qualify travel between Australia and New Zealand without an import permit. You need treatments, an official certificate and a flight as cargo.' }
         : { level: 'part', title: 'Possible, but start more than six months ahead', text: land + ' asks for a permit, ' + (f.rule.group === 3 ? 'a rabies blood test, ' : '') + 'a check of your pet’s identity months in advance and quarantine on arrival. You can do the vet steps and the permit yourself. The flight is cargo, so get a mover’s quote for that part.' };
     }
     if (data.road(f.from, f.to) && !f.route) return f.driving || f.canDrive
@@ -138,11 +137,11 @@
         : ca ? 'Have the certificate written in English or French. The Canadian policy names no waiting time, but do not leave it this late.'
         : 'The chip goes in first or on the same visit. ' + (r.blood ? 'The blood test can follow after 30 days.' : 'Then wait at least 21 full days. Some vaccines need longer, so ask your vet.'), main, f.rabiesOk);
     if (r.blood) add(null, f.bloodOk ? f.bloodDate : lastSample, 'Rabies blood test',
-      ch ? 'A designated laboratory must do it. The Swiss page says long waiting times apply but gives no number, so we show no dates. Ask the authority before you book.'
+      ch ? 'A designated laboratory must do it. The Swiss page says long waiting times apply but gives no number. A Swiss customs leaflet from 2012 names 30 days before the sample and 3 months after it. Ask the authority for the current rule before you book.'
         : f.bloodOk ? 'Done. Keep the laboratory report.' : us ? 'Sample at least 30 days after the first valid vaccination and at least 28 days before entry, sent to a CDC-approved laboratory. Without a valid result the dog must stay 28 days in quarantine.' : 'Sample at least 30 days after the vaccination, sent to an EU-approved laboratory. The result must be 0.5 IU/ml or more. Then wait ' + (gb ? '3 months from the sample date.' : 'at least 90 days before the health certificate is issued.'), us ? 'usHigh' : gb ? 'gbBlood' : ch ? 'chRules' : 'euEntry', f.bloodOk);
     if (ch && r.blood) add(null, null, 'Swiss import permit for direct flights', 'Pets from high-risk countries that fly straight to Switzerland need a permit from the veterinary office.', 'chRules');
     if (f.route === 'lk-gb') add(null, at(-28), 'Export permit and cargo booking', 'Ask Sri Lanka’s animal health department (DAPH) for the current steps. Book cargo space, a crate and a UK customs agent.', 'daph');
-    else if (f.route === 'gb-ca') add(null, at(-30), 'Ask the airline for a pet place', 'Do this before you pay for your own ticket. Ask about UK departures, your aircraft, crate size and the season.', 'aircanada');
+    else if (f.route === 'gb-ca') add(null, at(-30), 'Ask the airline for a pet place', 'Do this before you pay for your own ticket. Ask about your aircraft, crate size and the season.', 'aircanada');
     if (!f.route && gb) add(null, at(-30), 'Book an approved way in', 'Only certain routes and companies may bring pets in, except from Ireland. Ask the carrier for a pet place before you book your own ticket.', 'gbRoutes');
     if (r.doc === 'passport') add(null, at(-22), 'Pet passport', f.passport ? 'You have one. Check that chip number and vaccination are entered.' : 'An authorised vet issues it and enters the chip and the vaccination.', gb ? 'gbDoc' : ch ? 'chRules' : 'euTravel', f.passport);
     if (gb) add(null, at(-14), 'Apply for transfer of residence relief', 'Pets moved for private reasons can qualify. Apply before your belongings leave. The general rule asks for 12 months lived outside the UK.', 'tor');
@@ -158,7 +157,9 @@
         add(at(-30), at(0), 'Vaccination certificate for the CDC', 'A vet fills in the Certification of Foreign Rabies Vaccination and Microchip and an official government vet endorses it, no more than 30 days before travel.', 'usHigh');
         add(null, at(-3), 'CDC dog form', 'Fill in the free online form for each dog. The airport must match your facility booking.', 'usHigh');
       }
-      if (dog) add(at(-5), at(0), 'Screwworm check, if your country is affected', 'The US farm department wants an official vet to inspect dogs from affected countries within 5 days before they leave. Open its page to see whether yours is on the list. We have not checked each country.', 'usda');
+      if (dog && data.screwworm.has(f.from)) add(at(-5), at(0), 'Screwworm check', 'Your country is on the US farm department’s list. An official vet must inspect the dog and certify it within 5 days before it leaves.', 'usWorm');
+      if (dog && f.from === 'MX') add(at(-5), at(0), 'Screwworm check: ask first', 'The US list we read does not name Mexico as affected, but shows a separate screwworm restriction for it. Ask the US farm department what applies to pet dogs.', 'usWorm');
+      if (dog && f.from === 'CL') add(at(-5), at(0), 'Screwworm check, only from Easter Island', 'The US list names Easter Island, not the rest of Chile. Dogs from there need an official vet’s inspection within 5 days before they leave.', 'usWorm');
       add(null, at(-14), 'Ask your state and airline', 'States and airlines can ask for a health certificate or rabies vaccination. Hawaii and Guam have their own quarantine rules, which this plan does not cover.', dog ? 'usCats' : 'usdaCats');
     }
     if (f.route === 'gb-ca') add(at(-3), at(0), 'Vet check before the flight', 'The UK export certificate asks for an examination within 72 hours of departure.', 'ehc');
@@ -178,13 +179,19 @@
   const byDate = (out, a) => out.map((s, i) => Object.assign(s, { i })).sort((x, y) => (x.from || x.to || a).localeCompare(y.from || y.to || a) || x.i - y.i);
 
   function southSteps(f, today, a) {
-    const r = f.rule, dog = f.species === 'dog', au = r.set === 'au', src = au ? 'au3' : 'nzIhs', out = [];
+    const r = f.rule, dog = f.species === 'dog', au = r.set === 'au', src = !au ? 'nzIhs' : r.group === 2 ? (dog ? 'au2Dog' : 'au2Cat') : 'au3', out = [];
     const at = n => addDays(a, n), add = (from, to, title, text, source, done) => out.push({ from, to, title, text, source: source || src, done: !!done });
     if (r.group === 1) {
       if (au) {
         add(at(-5), at(0), 'Parasite treatment, vet check and certificate', 'All within 5 days before export. Your pet must have lived only in New Zealand since birth or since arriving from Australia, or for at least 180 days.');
         add(null, at(-3), 'Tell the Australian authority', 'Give notice at least 3 days before arrival. Your pet flies as manifest cargo.');
-      } else add(null, at(-14), 'Certificate and treatments', 'No permit is needed. We have not listed each treatment, so read the official standard with your vet and airline.');
+      } else {
+        add(null, at(-7), 'Tell the New Zealand authority', 'Give at least 5 working days’ notice with the application for a veterinary inspection. Your pet flies as manifest cargo to Auckland or Christchurch.');
+        if (dog) add(at(-30), at(0), 'Tests for dogs', 'Within 30 days before the flight. Which tests apply depends on the country’s disease status, so go through the official standard with your vet.');
+        add(at(-16), at(0), 'Flea and tick treatment', 'The last one within 16 days before the flight.' + (dog ? ' Dogs need two, the first at least 14 days before the babesia sample.' : ''));
+        add(at(-30), at(0), 'Two worm treatments', 'The first within 30 days before the flight, the second at least 14 days later and within the last 5 days.');
+        add(at(-2), at(0), 'Vet check and certificate', 'A vet examines your pet within 2 days before the flight, and an official vet signs the certificate.');
+      }
       add(at(0), at(0), 'Arrival', 'An officer checks your pet and its papers. No quarantine if everything is in order.');
       return byDate(out, a);
     }
@@ -197,14 +204,18 @@
         : 'Usually 3 to 4 weeks after the vaccination. The result must be 0.5 IU/ml or more. ' + (au ? 'Export at least 180 days after the sample reaches the laboratory, and no more than 12 months after it was taken. Add the days for the courier.' : 'The sample must be 3 to 12 months old at the flight.'), src, f.bloodOk);
     } else add(null, au ? at(-180) : monthsBefore(a, 6), 'Official identity check', 'An official vet scans the microchip at least ' + (au ? '180 days' : '6 months') + ' before export. No rabies vaccination is asked for.' + (au ? '' : ' Your pet must have lived in the approved country since birth or for 6 months.'));
     add(null, at(-56), 'Import permit and quarantine place', au ? 'Apply online. The authority usually needs 20 to 40 working days and can take up to 123, so apply early' + (r.group === 3 ? ', as soon as you have the blood result' : '') + '. Then book quarantine at Mickleham and a direct flight to Melbourne as manifest cargo.' : 'Apply at least 8 weeks ahead and book a place in an approved quarantine facility.');
-    if (au && r.group === 2) add(null, at(-30), 'Read the treatment dates with your vet', 'The official guide lists treatments and the health certificate for the last weeks before the flight.');
-    if (r.group === 3 && au) {
+    if (au) {
       add(null, at(dog ? -30 : -21), 'Start flea and tick treatment', 'It must protect without a gap until the flight.');
-      if (dog) add(at(-45), at(0), 'Disease tests for dogs', 'Leptospira and leishmania, and brucella if the dog is not neutered.' + (['US', 'CA', 'KR'].includes(f.from) ? ' Dogs from your country also need to meet a dog flu rule.' : '') + ' The leishmania test counts for 45 days. Read the other dates in the guide.');
+      if (dog) add(at(-45), at(0), 'Disease tests for dogs', 'Within 45 days before export: leishmania, leptospira unless vaccinated, and brucella if the dog is not neutered.' + (['US', 'KR', 'SG'].includes(f.from) ? ' Dogs from your country also need a dog flu vaccination, finished at least 14 days before export.' : f.from === 'CA' ? ' Dogs from Canada also need a dog flu vaccination, or 10 days apart from other dogs and a negative test.' : ''));
       add(at(-45), at(0), 'Two worm treatments', 'Both within 45 days before export, at least 14 days apart, the second within the last 5 days.');
       add(at(-5), at(0), 'Vet check and official health certificate', 'Within 5 days before export. An official vet endorses the certificate.');
     }
-    if (!au && dog) add(at(-30), at(0), 'Disease tests for dogs', r.group === 3 ? 'Babesia gibsoni, heartworm from 7 months of age, leishmania, leptospira and brucella, within 30 days before the flight.' : 'The standard asks for disease tests before the flight. Check with your vet which ones apply to your country.');
+    if (!au) {
+      if (dog) add(at(-30), at(0), 'Disease tests for dogs', 'Babesia gibsoni, heartworm from 7 months of age, leishmania, leptospira and brucella, within 30 days before the flight. Some do not apply to countries free of the disease or to neutered dogs.');
+      add(at(-16), at(0), 'Flea and tick treatment', 'The last one within 16 days before the flight, with protection until then.' + (dog ? ' Dogs need two, the first at least 14 days before the babesia sample.' : ''));
+      add(at(-30), at(0), 'Two worm treatments', 'The first within 30 days before the flight, the second at least 14 days later and within the last 5 days.');
+      add(at(-2), at(0), 'Vet check and certificate', 'A vet examines your pet within 2 days before the flight, and an official vet signs the certificate.');
+    }
     add(at(0), at(0), 'Arrival and quarantine', au ? (r.group === 3 ? '30 days at Mickleham, or 10 with the early identity check.' : '10 days at Mickleham.') : 'At least 10 days in the facility you booked. An inspection fee applies.', au ? src : 'nzFee');
     return byDate(out, a);
   }
@@ -233,10 +244,10 @@
       const own = q[i.id];
       if (typeof own === 'number' && isFinite(own) && own >= 0) return Object.assign(row, { min: own, max: own, kind: 'own' });
       if (!p) return row;
-      const n = (typeof i.per === 'function' ? i.per(f) : i.per) === 'pet' ? f.pets : 1, more = i.extra ? f.pets - 1 : 0;
+      const n = (typeof i.per === 'function' ? i.per(f) : i.per) === 'pet' ? f.pets : 1, x = typeof i.extra === 'function' ? i.extra(f) : i.extra, more = x ? f.pets - 1 : 0;
       row.kind = 'published';
-      row.min = convert(p.min * n + more * (i.extra ? i.extra.min : 0), p.cur, display);
-      row.max = p.max === null ? null : convert(p.max * n + more * (i.extra ? i.extra.max : 0), p.cur, display);
+      row.min = convert(p.min * n + more * (x ? x.min : 0), p.cur, display);
+      row.max = p.max === null ? null : convert(p.max * n + more * (x ? x.max : 0), p.cur, display);
       return row;
     });
     const sum = part => {

@@ -132,7 +132,7 @@ test('New Zealand: 6 months after vaccination and chip scan', () => {
 });
 test('Australia and New Zealand: groups, refused origins and unread guides', () => {
   assert.deepEqual([P.coverage('LK', 'AU'), P.coverage('IN', 'NZ'), P.coverage('NZ', 'AU'), P.coverage('AU', 'NZ')], ['refused', 'refused', 'rules', 'rules']);
-  assert.deepEqual([P.coverage('JP', 'AU', 'dog'), P.coverage('JP', 'AU', 'cat')], ['open', 'rules']);
+  assert.deepEqual([P.coverage('JP', 'AU', 'dog'), P.coverage('JP', 'AU', 'cat')], ['rules', 'rules']);
   assert.equal(P.verdict(s({ from: 'LK', to: 'AU' }), T).title, 'Not directly from this country'); assert.equal(P.costs(s({ from: 'LK', to: 'AU' }), T, 'AUD'), null);
   for (const g of [D.auGroup, D.nzGroup]) { const all = [1, 2, 3].flatMap(n => [...g[n]]); assert.equal(new Set(all).size, all.length); for (const c of all) assert.ok(D.countries.includes(c) || ['PN', 'CC', 'CX', 'NF'].includes(c), c); }
 });
@@ -149,4 +149,17 @@ test('Switzerland and Canada prices', () => {
   r = row({ from: 'DE', to: 'CA', pets: 2 }, 'CAD', 'inspection'); assert.equal(+r.min.toFixed(2), 43.11);
   assert.equal(row({ from: 'DE', to: 'CA', snub: true }, 'CAD', 'hold'), undefined);
   assert.equal(row({ from: 'CA', to: 'AU' }, 'AUD', 'quarantineDiy').part, 'diy'); assert.equal(row({ from: 'DE', to: 'AU' }, 'AUD', 'quarantine').part, 'both');
+});
+
+test('USA: the screwworm step follows the official list', () => {
+  const has = from => P.steps(s({ from, to: 'US' }), T).some(x => /^Screwworm/.test(x.title));
+  assert.deepEqual(['CR', 'SG', 'MX', 'DE', 'JP'].map(has), [true, true, true, false, false]);
+  for (const c of D.screwworm) assert.ok(D.countries.includes(c), c);
+  assert.equal(D.screwworm.size, 90);
+});
+test('Australian official charges, and an extra pet with the Swiss road mover', () => {
+  const row = (o, cur, id) => P.costs(s(o), T, cur).rows.find(x => x.id === id);
+  assert.equal(Math.round(row({ from: 'DE', to: 'AU', pets: 2 }, 'AUD', 'permitAu').min), 925);
+  assert.equal(Math.round(row({ from: 'JP', to: 'AU' }, 'AUD', 'quarantine').min), 1972);
+  const r = row({ from: 'CH', to: 'GB', pets: 2 }, 'GBP', 'mover'); assert.deepEqual([r.min, r.max].map(Math.round), [1150, 1650]);
 });

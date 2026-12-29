@@ -15,12 +15,14 @@ It is separate from the shop site on `production` / `production-de` and does not
 Rules: never guess a price or count a missing one as zero. Rules come from authorities only. Moves outside an ordinary pet move show no cost and no dates. Do not imply that a mover is a partner before one has agreed.
 
 Before launch
-- Read every source on the live page. The draft used stored page copies, some without a date.
-- Confirm with Air Canada that it takes pets in the hold on UK departures; its country list could not be read.
-- Australia: read the Group 2 dog guide and the official quarantine fees (neither page would open; the quarantine price is from a 2026 cost guide). Recheck both approved-country lists, because an origin missing from them is refused. Norfolk Island and Cocos Islands to Australia are not covered.
-- New Zealand: list the treatments for pets from Australia, and quarantine facility prices.
+- Read every source on the live page. The draft used stored page copies, some without a date. On 29 December 2026 the undated and older pages were read a second time.
+- Air Canada's restriction table does not name the UK. Ask the airline to confirm UK departures all the same.
+- Australia: recheck both approved-country lists, because an origin missing from them is refused. Norfolk Island and Cocos Islands to Australia are not covered.
+- New Zealand: prices of the three approved quarantine facilities.
 - Sri Lanka: get the permit, test and quarantine rules from the DAPH in writing. Its own page and the Australian and British government notes disagree.
 - SWISS and Lufthansa do not define their price zones on the pages read; Canada as "long-haul" is our reading.
-- Switzerland from high-risk countries: get the waiting time from the FSVO. USA: check the screwworm country list.
-- Legal notice, privacy page, self-hosted fonts, remove the draft bar and `noindex`.
+- Switzerland from high-risk countries: get the waiting time from the FSVO (its page gives none; a 2012 customs leaflet says 30 days, then 3 months after the sample). USA: recheck the screwworm list, and Mexico in particular.
+- Fetchapet's UK to Canada prices are from a page last changed in May 2024.
+- Fonts are stored in `fonts/` (SIL Open Font License).
+- Legal notice, privacy page, remove the draft bar and `noindex`.
 - Quote requests are copied by the visitor. Sending them to movers needs a partner, consent and a privacy review.

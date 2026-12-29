@@ -67,11 +67,12 @@
       if (rule.rabies && i.rabies && !i.chip) warn.push('A rabies vaccination given before the chip may not count, so this plan includes a new one.');
       if (rule.rabies && i.rabies && i.chip && !f.rabiesOk) warn.push('Add a past date for the first rabies vaccination. Until then this plan assumes a new one.');
       if (needsTest && i.blood && !f.bloodOk) warn.push((south ? 'The blood sample must be at least 3 weeks after the vaccination and no more than 12 months before the flight.' : 'The blood sample must be at least 30 days after the first vaccination.') + ' Check both dates. Until then this plan assumes a new test.');
-      if (i.route === 'gb-ca') {
+      const fl = D.flight(i.from, i.to);
+      if (i.route === 'gb-ca' || (fl && /Air Canada/.test(fl.airline))) {
         const md = (i.arrival || '').slice(5), winter = md >= '11-01' || (md && md <= '03-31');
         if (i.size === 'hold' && !i.snub && (md >= '12-18' || (md && md <= '01-04'))) warn.push('Air Canada takes no pets in the hold from 18 December to 4 January. Choose another date.');
         else if (i.size === 'hold' && winter) warn.push('From November to March Air Canada does not take pets under 4.5 kg in the hold, and some of its aircraft take none.');
-        warn.push('Air Canada’s page has a separate list of country restrictions that we could not read. Confirm a UK departure with the airline.');
+        if (i.size === 'hold' && ['GR', 'IT'].some(c => c === i.from || c === i.to) && md >= '07-01' && md <= '08-31') warn.push('Air Canada takes no pets in the hold to or from ' + nameOf(i.from === 'CA' ? i.to : i.from) + ' in July and August.');
       }
       if (south && rule.group === 1) warn.push('This applies only to pets that have lived there long enough. Other rules apply if yours arrived recently from another country.');
       if (south && rule.group === 3) warn.push('With all waiting times your pet will be about 9 months old or more on arrival.');
@@ -104,7 +105,7 @@
     $('movers').innerHTML = movers.map(m => '<li><a href="' + esc(m[1]) + '">' + esc(m[0]) + '</a><br>' + esc(m[2]) + '</li>').join('');
   }
 
-  $('src').innerHTML = Object.keys(D.sources).map(k => '<li>' + link(k) + '<br><span class="small">' + (D.sources[k].official ? 'Official. ' : '') + (D.sources[k].read ? 'Page copy from ' + day(D.sources[k].read) : 'Page copy without a date') + '</span></li>').join('');
+  $('src').innerHTML = Object.keys(D.sources).map(k => '<li>' + link(k) + '<br><span class="small">' + (D.sources[k].official ? 'Official. ' : '') + (D.sources[k].updated ? 'Page updated ' + day(D.sources[k].updated) : D.sources[k].read ? 'Page copy from ' + day(D.sources[k].read) : 'Page copy without a date') + '</span></li>').join('');
   $('arrival').value = P.addDays(today, 70); $('rabiesDate').value = P.addDays(today, -240);
 
   $('form').addEventListener('submit', e => e.preventDefault());
