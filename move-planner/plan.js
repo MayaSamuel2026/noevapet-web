@@ -8,6 +8,8 @@
   const addDays = (d, n) => iso(parse(d) + n * DAY);
   // A missing day (30 February) rolls into the next month, which is the cautious direction.
   const addMonths = (d, n) => { const x = new Date(parse(d)); return iso(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + n, x.getUTCDate())); };
+  // Last day that is still n full months before d.
+  const monthsBefore = (d, n) => { let x = addMonths(d, -n); while (addMonths(x, n) > d) x = addDays(x, -1); return x; };
   const later = (a, b) => (a > b ? a : b);
 
   // Days and months both count: the EU asks for 90 days before the certificate, Great Britain and Your Europe for 3 months.
@@ -26,21 +28,37 @@
     if (to === 'GB') return { set: 'gb', doc: pass ? 'passport' : 'cert', blood: !pass && !data.gbListed.has(from), worm: !data.wormFree.has(from) };
     if (data.eu.has(to)) return { set: 'eu', doc: pass ? 'passport' : 'cert', blood: !pass && !data.euListed.has(from), worm: ['FI', 'IE', 'MT'].includes(to) && !data.wormFree.has(from) };
     if (to === 'CH') { const p = pass || data.euTerritory.has(from); return { set: 'ch', doc: p ? 'passport' : 'cert', blood: !p && !data.euListed.has(from), worm: false }; }
+    if (to === 'AU' || to === 'NZ') {
+      const groups = to === 'AU' ? data.auGroup : data.nzGroup, group = +Object.keys(groups).find(g => groups[g].has(from)) || 0, s = to.toLowerCase();
+      if (to === 'AU' && (from === 'NF' || from === 'CC')) return null; // own rules, not read
+      if (to === 'AU' && group === 2 && species !== 'cat') return null; // only the cat guide could be read
+      return { set: s, group, refused: !group, doc: 'cert', rabies: group === 3, blood: group === 3, worm: false };
+    }
+    if (to === 'LK') return { set: 'lk', unsure: true, doc: 'cert', blood: false, worm: false };
     if (to === 'CA') return { set: 'ca', doc: 'cert', blood: false, worm: false };
     if (to === 'US' && !data.usTerritory.has(from)) { const high = species !== 'cat' && data.usHigh.has(from); return { set: 'us', doc: 'form', rabies: high, blood: high, worm: false }; }
     return null;
   }
   const routeOf = (from, to) => { const k = (from + '-' + to).toLowerCase(); return data.routes[k] ? k : null; };
-  // full: rules, dates and prices checked. rules: rules checked. open: nothing checked. same: no border.
-  const coverage = (from, to) => from === to ? 'same' : routeOf(from, to) ? 'full' : ruleFor(from, to) ? 'rules' : 'open';
+  const priced = (from, to) => !!(data.moverPrice(from, to) || data.flight(from, to));
+  // full: rules, dates and prices checked. prices: rules and some prices. rules: rules only. unsure: official pages disagree.
+  // refused: the destination takes no pets directly from there. open: rules not checked. same: no border.
+  function coverage(from, to, species) {
+    const r = ruleFor(from, to, species);
+    return from === to ? 'same' : routeOf(from, to) ? 'full' : !r ? 'open' : r.refused ? 'refused' : r.unsure ? 'unsure' : priced(from, to) ? 'prices' : 'rules';
+  }
+
+  const south = r => !!r && (r.set === 'au' || r.set === 'nz');
 
   // Turns the form answers into facts the rules can use.
   function facts(input, today) {
     const f = Object.assign({}, input);
-    f.route = routeOf(f.from, f.to); f.rule = ruleFor(f.from, f.to, f.species); f.cover = coverage(f.from, f.to);
+    f.route = routeOf(f.from, f.to); f.rule = ruleFor(f.from, f.to, f.species); f.cover = coverage(f.from, f.to, f.species);
     // A vaccination counts only if the chip was there first and the date is known and not in the future.
     f.rabiesOk = !!(f.chip && f.rabies && parse(f.rabiesDate) !== null && f.rabiesDate <= today);
-    f.bloodOk = !!(f.rule && f.rule.blood && f.rabiesOk && f.blood && parse(f.bloodDate) !== null && f.bloodDate <= today && f.bloodDate >= addDays(f.rabiesDate, 30));
+    f.bloodOk = !!(f.rule && f.rule.blood && f.rabiesOk && f.blood && parse(f.bloodDate) !== null && f.bloodDate <= today && f.bloodDate >= addDays(f.rabiesDate, south(f.rule) ? 21 : 30));
+    // Australia and New Zealand accept a sample for 12 months only.
+    if (f.bloodOk && south(f.rule)) f.bloodOk = (parse(f.arrival) === null ? today : f.arrival) <= addMonths(f.bloodDate, 12);
     f.pets = Math.min(5, Math.max(1, Math.round(+f.pets) || 1));
     return f;
   }
@@ -49,10 +67,16 @@
   function dates(input, today) {
     const f = facts(input, today), r = f.rule, vacc = f.rabiesOk ? f.rabiesDate : today;
     const arrival = parse(f.arrival) === null ? null : f.arrival;
-    if (!r || (r.set === 'ch' && r.blood)) return { known: false, earliest: null, arrival, feasible: false };
+    if (!r || r.refused || r.unsure || (r.set === 'ch' && r.blood)) return { known: false, earliest: null, arrival, feasible: false };
     let earliest = today;
     if (['gb', 'eu', 'ch'].includes(r.set)) earliest = later(earliest, addDays(vacc, 22));
-    if (r.blood) earliest = later(earliest, (r.set === 'us' ? d => addDays(d, 28) : afterSample)(f.bloodOk ? f.bloodDate : later(today, addDays(vacc, 30))));
+    if (south(r)) {
+      // Both authorities ask for the permit about 8 weeks ahead.
+      if (r.group > 1) earliest = addDays(today, 56);
+      if (r.group === 2) earliest = later(earliest, r.set === 'au' ? addDays(today, 180) : addMonths(today, 6));
+      if (r.group === 3 && r.set === 'au') earliest = later(earliest, addDays(f.bloodOk ? f.bloodDate : later(today, addDays(vacc, 21)), 180));
+      if (r.group === 3 && r.set === 'nz') earliest = later(earliest, later(addMonths(vacc, 6), addMonths(f.bloodOk ? f.bloodDate : today, 6)));
+    } else if (r.blood) earliest = later(earliest, (r.set === 'us' ? d => addDays(d, 28) : afterSample)(f.bloodOk ? f.bloodDate : later(today, addDays(vacc, 30))));
     if (r.worm && f.species === 'dog') earliest = later(earliest, addDays(today, 1));
     return { known: true, earliest, arrival, feasible: arrival !== null && arrival >= earliest };
   }
@@ -64,6 +88,8 @@
     if (input.ownership) out.push('Your pet is being sold, rehomed or adopted. That often counts as a commercial move, with different papers and checks.');
     if (input.apart && r && ['gb', 'eu', 'ch'].includes(r.set)) out.push('You travel more than 5 days before or after your pet. The destination then stops treating this as a private pet move.');
     if (input.banned) out.push('Your dog may be a restricted breed. Many countries and some regions ban certain types, so check with the authority before anything else.');
+    if (r && r.refused) out.push((r.set === 'au' ? 'Australia' : 'New Zealand') + ' does not list the country you leave among those it accepts pets from. The usual way is to live with your pet in an approved country first, for at least six months.');
+    if (south(r) && ((r.group === 3 && input.age !== 'adult') || (r.group === 2 && input.age === 'm3'))) out.push('Your pet is too young for the vaccination, test and waiting times that ' + (r.set === 'au' ? 'Australia' : 'New Zealand') + ' sets.');
     if (r && r.set === 'ch' && r.blood && under7) out.push('Switzerland does not admit dogs and cats under seven months old from countries with a high rabies risk.');
     if (r && r.set === 'us' && input.species !== 'cat' && input.age === 'm3') out.push('Dogs must be at least 6 months old to enter the USA.');
     return out;
@@ -72,9 +98,21 @@
   function verdict(input, today) {
     const f = facts(input, today), dog = f.species === 'dog';
     if (f.cover === 'same') return { level: 'stop', title: 'Choose two different countries', text: 'This planner covers moves across a border.' };
+    if (f.cover === 'refused') return { level: 'stop', title: 'Not directly from this country', text: 'We show no cost or dates, because this move is not possible in one step.' };
     if (blockers(f).length) return { level: 'stop', title: 'Get official advice first', text: 'Your answers fall outside an ordinary pet move, so we show no cost or dates.' };
-    if (f.cover === 'open') return { level: 'open', title: 'We have not checked this country yet', text: 'We show no rules, dates or prices for it, because a wrong rule can leave a pet refused or in quarantine. You can still use the quote brief and compare your own prices below.' };
-    if (f.cover === 'rules') return { level: 'part', title: f.rule.blood ? 'Possible, but plan well ahead' : 'The entry rules are manageable', text: (f.rule.blood ? (f.rule.set === 'us' ? 'Dogs from this origin need a rabies blood test and a booked animal care facility at the airport of arrival. ' : 'Pets from this origin need a rabies blood test and a long wait. ') : f.rule.set === 'us' ? 'The national rules for this move are light. ' : 'Your vet can handle the main steps. ') + 'We have checked the entry rules but not the transport prices, so we cannot say yet whether doing it yourself pays off.' + (f.to === 'GB' ? ' Pets on commercial flights into Great Britain normally travel as cargo.' : '') };
+    if (f.cover === 'open') return { level: 'open', title: 'We have not checked this country yet', text: 'We show no rules or dates for it, because a wrong rule can leave a pet refused or in quarantine. ' + (priced(f.from, f.to) ? 'We did find a published mover price. ' : '') + 'You can still use the quote brief and compare your own prices below.' };
+    if (f.cover === 'unsure') return { level: 'part', title: 'Possible, but get the rules in writing', text: 'The official pages we read do not agree on the permit and the tests. We show only the main steps and no dates. Ask Sri Lanka’s animal health department before you book.' };
+    if (south(f.rule)) {
+      const land = f.rule.set === 'au' ? 'Australia' : 'New Zealand';
+      return f.rule.group === 1
+        ? { level: 'part', title: 'Yes, and without quarantine', text: 'Pets that qualify travel between Australia and New Zealand without an import permit. You need treatments and an official certificate. Ask the airline how your pet must fly.' }
+        : { level: 'part', title: 'Possible, but start more than six months ahead', text: land + ' asks for a permit, ' + (f.rule.group === 3 ? 'a rabies blood test, ' : '') + 'a check of your pet’s identity months in advance and quarantine on arrival. You can do the vet steps and the permit yourself. The flight is cargo, so get a mover’s quote for that part.' };
+    }
+    if (data.road(f.from, f.to) && !f.route) return f.driving || f.canDrive
+      ? { level: 'yes', title: 'Yes, you can do this yourself', text: 'Your ' + f.species + ' travels in your own car, through the tunnel or by ferry. Your vet handles most of the paperwork.' }
+      : { level: 'part', title: 'Harder without a car', text: f.to === 'GB' ? 'Pets normally enter Great Britain by air only as cargo, so without a car a road mover is the simpler choice.' : 'Without a car you need an airline that takes pets out of the UK, or a road mover.' };
+    if (data.flight(f.from, f.to) && !f.rule.blood) return { level: 'part', title: 'Often yes, if you travel together', text: 'Your vet can handle the main steps. ' + (f.from === 'CA' || f.to === 'CA' ? 'The airline is the hard part: it' : 'By car you need no pet ticket. If you fly, the airline') + ' must confirm a place for your ' + f.species + ' on your flight.' + (data.moverPrice(f.from, f.to) ? '' : ' We found no published mover price for this route, so ask for quotes before you compare.') };
+    if (f.cover === 'rules' || f.cover === 'prices') return { level: 'part', title: f.rule.blood ? 'Possible, but plan well ahead' : 'The entry rules are manageable', text: (f.rule.blood ? (f.rule.set === 'us' ? 'Dogs from this origin need a rabies blood test and a booked animal care facility at the airport of arrival. ' : 'Pets from this origin need a rabies blood test and a long wait. ') : f.rule.set === 'us' ? 'The national rules for this move are light. ' : 'Your vet can handle the main steps. ') + '' + (f.cover === 'prices' ? 'We found a mover’s price but no price for doing the transport yourself, so ask for that before you decide.' : 'We have checked the entry rules but not the transport prices, so we cannot say yet whether doing it yourself pays off.') + (f.to === 'GB' ? ' Pets on commercial flights into Great Britain normally travel as cargo.' : '') };
     if (f.route === 'de-gb') return f.driving || f.canDrive
       ? { level: 'yes', title: 'Yes, you can do this yourself', text: 'Your ' + f.species + ' travels in your own car, by ferry or through the tunnel. Your vet handles most of the paperwork.' }
       : { level: 'part', title: 'Not without a car', text: 'Pets normally enter Great Britain by air only as cargo, so without a car a road mover is the simpler choice.' };
@@ -89,6 +127,8 @@
     const f = facts(input, today), r = f.rule, known = dates(f, today).known, a = parse(f.arrival) === null ? null : f.arrival;
     if (!r || (known && !a) || blockers(f).length) return [];
     const dog = f.species === 'dog', out = [], gb = r.set === 'gb', ca = r.set === 'ca', ch = r.set === 'ch', us = r.set === 'us';
+    if (south(r)) return southSteps(f, today, a);
+    if (r.set === 'lk') return lankaSteps(dog);
     const at = n => known ? addDays(a, n) : null;
     const add = (from, to, title, text, source, done) => out.push({ from, to, title, text, source, done: !!done });
     const lastSample = known && r.blood ? (us ? at(-28) : latestSample(a)) : null;
@@ -103,7 +143,7 @@
     if (ch && r.blood) add(null, null, 'Swiss import permit for direct flights', 'Pets from high-risk countries that fly straight to Switzerland need a permit from the veterinary office.', 'chRules');
     if (f.route === 'lk-gb') add(null, at(-28), 'Export permit and cargo booking', 'Ask Sri Lanka’s animal health department (DAPH) for the current steps. Book cargo space, a crate and a UK customs agent.', 'daph');
     else if (f.route === 'gb-ca') add(null, at(-30), 'Ask the airline for a pet place', 'Do this before you pay for your own ticket. Ask about UK departures, your aircraft, crate size and the season.', 'aircanada');
-    if (f.cover === 'rules' && gb) add(null, at(-30), 'Book an approved way in', 'Only certain routes and companies may bring pets in, except from Ireland. Ask the carrier for a pet place before you book your own ticket.', 'gbRoutes');
+    if (!f.route && gb) add(null, at(-30), 'Book an approved way in', 'Only certain routes and companies may bring pets in, except from Ireland. Ask the carrier for a pet place before you book your own ticket.', 'gbRoutes');
     if (r.doc === 'passport') add(null, at(-22), 'Pet passport', f.passport ? 'You have one. Check that chip number and vaccination are entered.' : 'An authorised vet issues it and enters the chip and the vaccination.', gb ? 'gbDoc' : ch ? 'chRules' : 'euTravel', f.passport);
     if (gb) add(null, at(-14), 'Apply for transfer of residence relief', 'Pets moved for private reasons can qualify. Apply before your belongings leave. The general rule asks for 12 months lived outside the UK.', 'tor');
     if (gb && r.doc === 'cert') add(at(-10), at(0), 'Great Britain pet health certificate', 'An official vet signs it. Your pet must arrive within 10 days of the issue date.', 'gbCert');
@@ -122,7 +162,7 @@
       add(null, at(-14), 'Ask your state and airline', 'States and airlines can ask for a health certificate or rabies vaccination. Hawaii and Guam have their own quarantine rules, which this plan does not cover.', dog ? 'usCats' : 'usdaCats');
     }
     if (f.route === 'gb-ca') add(at(-3), at(0), 'Vet check before the flight', 'The UK export certificate asks for an examination within 72 hours of departure.', 'ehc');
-    if (f.cover === 'rules' && ca) add(null, at(-14), 'Rabies certificate and export papers', 'A vet’s certificate in English or French must identify the pet and show that its rabies vaccination is valid. The country you leave may ask for its own export papers.', 'cfia');
+    if (!f.route && ca) add(null, at(-14), 'Rabies certificate and export papers', 'A vet’s certificate in English or French must identify the pet and show that its rabies vaccination is valid. The country you leave may ask for its own export papers.', 'cfia');
     if (r.worm && dog) add(at(-5), at(-1), 'Tapeworm treatment', 'A vet gives it and records date and time, at least 24 hours and no more than 120 hours before arrival.', gb ? 'gbWorm' : 'euEntry');
     add(at(0), at(0), 'Arrival', f.route === 'de-gb' ? 'Arrive at the terminal at least 90 minutes early for the pet check. Carry a signed statement that you are not selling or giving away your pet.'
       : f.route === 'lk-gb' ? 'Pets are usually ready 2 to 4 hours after landing. Carry a signed statement that you are not selling or giving away your pet.'
@@ -132,7 +172,53 @@
       : us ? 'Your pet is inspected and must look healthy.' + (r.blood ? ' The facility collects it before any onward travel.' : '')
       : r.doc === 'passport' ? 'Carry the pet passport.' + (data.eu.has(f.from) ? '' : ' Your pet is still checked at entry.') : 'Enter through a designated travellers’ point of entry and show the papers there.',
       f.route === 'de-gb' ? 'leshuttleRules' : f.route === 'lk-gb' ? 'harc' : gb ? 'gbCarrier' : ca ? 'cbsa' : ch ? 'chRules' : us ? (r.blood ? 'usHigh' : dog ? 'usLow' : 'usCats') : 'euEntry');
-    return known ? out.map((s, i) => Object.assign(s, { i })).sort((x, y) => (x.from || x.to || a).localeCompare(y.from || y.to || a) || x.i - y.i) : out;
+    return known ? byDate(out, a) : out;
+  }
+
+  const byDate = (out, a) => out.map((s, i) => Object.assign(s, { i })).sort((x, y) => (x.from || x.to || a).localeCompare(y.from || y.to || a) || x.i - y.i);
+
+  function southSteps(f, today, a) {
+    const r = f.rule, dog = f.species === 'dog', au = r.set === 'au', src = au ? 'au3' : 'nzIhs', out = [];
+    const at = n => addDays(a, n), add = (from, to, title, text, source, done) => out.push({ from, to, title, text, source: source || src, done: !!done });
+    if (r.group === 1) {
+      if (au) {
+        add(at(-5), at(0), 'Parasite treatment, vet check and certificate', 'All within 5 days before export. Your pet must have lived only in New Zealand since birth or since arriving from Australia, or for at least 180 days.');
+        add(null, at(-3), 'Tell the Australian authority', 'Give notice at least 3 days before arrival. Your pet flies as manifest cargo.');
+      } else add(null, at(-14), 'Certificate and treatments', 'No permit is needed. We have not listed each treatment, so read the official standard with your vet and airline.');
+      add(at(0), at(0), 'Arrival', 'An officer checks your pet and its papers. No quarantine if everything is in order.');
+      return byDate(out, a);
+    }
+    if (r.group === 3) {
+      const last = au ? at(-180) : monthsBefore(a, 3);
+      add(null, f.rabiesOk ? f.rabiesDate : au ? addDays(last, -21) : monthsBefore(a, 6), 'Microchip, then rabies vaccination', (f.rabiesOk ? 'Done. Keep boosters up to date: a gap means starting again.' : 'The chip goes in first or on the same visit. Your pet must be at least 12 weeks old.') + (au ? '' : ' The first vaccination must be at least 6 months before the flight.'), src, f.rabiesOk);
+      if (au && !f.bloodOk && at(-181) >= today) add(null, at(-181), 'Official identity check, to shorten quarantine', 'Optional. An official vet confirms the chip at least 180 days before export and before the blood sample, on a separate visit. It cuts quarantine from 30 days to 10.');
+      if (!au && !f.bloodOk) add(null, monthsBefore(a, 6), 'Vet scans the microchip', 'At least 6 months before the flight, and again before the blood sample.');
+      add(f.bloodOk ? null : later(today, monthsBefore(a, 12)), f.bloodOk ? f.bloodDate : last, 'Rabies blood test', f.bloodOk ? 'Done. Keep the laboratory report.' + (au ? ' Without an official identity check before the sample, quarantine is 30 days.' : ' The chip must have been scanned before the sample. With an extra scan 6 months before the flight, New Zealand accepts a sample from 3 months.')
+        : 'Usually 3 to 4 weeks after the vaccination. The result must be 0.5 IU/ml or more. ' + (au ? 'Export at least 180 days after the sample reaches the laboratory, and no more than 12 months after it was taken. Add the days for the courier.' : 'The sample must be 3 to 12 months old at the flight.'), src, f.bloodOk);
+    } else add(null, au ? at(-180) : monthsBefore(a, 6), 'Official identity check', 'An official vet scans the microchip at least ' + (au ? '180 days' : '6 months') + ' before export. No rabies vaccination is asked for.' + (au ? '' : ' Your pet must have lived in the approved country since birth or for 6 months.'));
+    add(null, at(-56), 'Import permit and quarantine place', au ? 'Apply online. The authority usually needs 20 to 40 working days and can take up to 123, so apply early' + (r.group === 3 ? ', as soon as you have the blood result' : '') + '. Then book quarantine at Mickleham and a direct flight to Melbourne as manifest cargo.' : 'Apply at least 8 weeks ahead and book a place in an approved quarantine facility.');
+    if (au && r.group === 2) add(null, at(-30), 'Read the treatment dates with your vet', 'The official guide lists treatments and the health certificate for the last weeks before the flight.');
+    if (r.group === 3 && au) {
+      add(null, at(dog ? -30 : -21), 'Start flea and tick treatment', 'It must protect without a gap until the flight.');
+      if (dog) add(at(-45), at(0), 'Disease tests for dogs', 'Leptospira and leishmania, and brucella if the dog is not neutered.' + (['US', 'CA', 'KR'].includes(f.from) ? ' Dogs from your country also need to meet a dog flu rule.' : '') + ' The leishmania test counts for 45 days. Read the other dates in the guide.');
+      add(at(-45), at(0), 'Two worm treatments', 'Both within 45 days before export, at least 14 days apart, the second within the last 5 days.');
+      add(at(-5), at(0), 'Vet check and official health certificate', 'Within 5 days before export. An official vet endorses the certificate.');
+    }
+    if (!au && dog) add(at(-30), at(0), 'Disease tests for dogs', r.group === 3 ? 'Babesia gibsoni, heartworm from 7 months of age, leishmania, leptospira and brucella, within 30 days before the flight.' : 'The standard asks for disease tests before the flight. Check with your vet which ones apply to your country.');
+    add(at(0), at(0), 'Arrival and quarantine', au ? (r.group === 3 ? '30 days at Mickleham, or 10 with the early identity check.' : '10 days at Mickleham.') : 'At least 10 days in the facility you booked. An inspection fee applies.', au ? src : 'nzFee');
+    return byDate(out, a);
+  }
+
+  function lankaSteps(dog) {
+    const src = dog ? 'lkDog' : 'lkCat', step = (title, text, source, done) => ({ from: null, to: null, title, text, source: source || src, done: !!done });
+    return [
+      step('Ask for written permission', 'Sri Lanka’s own page asks for an import permit. The Australian government says conditions changed in January 2026' + (dog ? ' and none are agreed for dogs' : ' and cats may not need one') + '. Ask the department which applies to you.', 'daphIn'),
+      step('Microchip and vaccinations', 'An ISO microchip, and valid vaccinations against rabies and the usual ' + (dog ? 'dog' : 'cat') + ' diseases.'),
+      ...(dog ? [step('Blood tests for dogs', 'Negative results for leishmania and heartworm within one month before departure. British notes also ask for a Babesia test. Ask which apply to you.')] : []),
+      step('Parasite treatment', 'Against ticks, fleas and worms within 14 days before departure.'),
+      step('Health certificate', 'An official vet issues it within 10 days before export.'),
+      step('Arrival', dog ? 'Tell the quarantine office before you travel. Ask how long your dog must stay in quarantine, and whether that can be at home.' : 'Tell the quarantine office before you travel. Cats stay in quarantine at home for 30 days.')
+    ];
   }
 
   const convert = (n, from, to) => n / data.rates[from] * data.rates[to];
@@ -143,11 +229,11 @@
     if (f.cover === 'same' || blockers(f).length) return null;
     const rows = (f.route ? data.routes[f.route].items : data.general).filter(i => !i.when || i.when(f)).map(i => {
       const p = typeof i.price === 'function' ? i.price(f) : i.price;
-      const row = { id: i.id, part: i.part, label: i.label, note: typeof i.note === 'function' ? i.note(f) : i.note, sources: [i.source, i.source2].filter(Boolean), min: null, max: null, kind: 'missing' };
+      const row = { id: i.id, part: i.part, label: typeof i.label === 'function' ? i.label(f) : i.label, note: typeof i.note === 'function' ? i.note(f) : i.note, sources: [i.source, i.source2].map(x => typeof x === 'function' ? x(f) : x).filter(Boolean), min: null, max: null, kind: 'missing' };
       const own = q[i.id];
       if (typeof own === 'number' && isFinite(own) && own >= 0) return Object.assign(row, { min: own, max: own, kind: 'own' });
       if (!p) return row;
-      const n = i.per === 'pet' ? f.pets : 1, more = i.extra ? f.pets - 1 : 0;
+      const n = (typeof i.per === 'function' ? i.per(f) : i.per) === 'pet' ? f.pets : 1, more = i.extra ? f.pets - 1 : 0;
       row.kind = 'published';
       row.min = convert(p.min * n + more * (i.extra ? i.extra.min : 0), p.cur, display);
       row.max = p.max === null ? null : convert(p.max * n + more * (i.extra ? i.extra.max : 0), p.cur, display);
@@ -160,5 +246,5 @@
     return { rows, both: sum('both'), diy: sum('diy'), pro: sum('pro') };
   }
 
-  return { ruleFor, routeOf, coverage, facts, dates, blockers, verdict, steps, costs, convert, addDays, addMonths, latestSample };
+  return { monthsBefore, ruleFor, routeOf, coverage, facts, dates, blockers, verdict, steps, costs, convert, addDays, addMonths, latestSample };
 });

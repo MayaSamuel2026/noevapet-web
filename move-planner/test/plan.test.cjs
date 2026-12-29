@@ -93,9 +93,10 @@ test('EU from an unlisted country: 30 days, then 90 days and 3 months', () => {
 });
 test('every pair of countries works and only names known sources', () => {
   for (const from of D.countries) for (const to of D.countries) for (const species of ['dog', 'cat']) {
-    const o = s({ from, to, species, rabies: false, passport: false, arrival: '2027-09-01' }), k = P.coverage(from, to);
+    const o = s({ from, to, species, rabies: false, passport: false, arrival: '2027-09-01' }), k = P.coverage(from, to, species);
     P.verdict(o, T); const c = P.costs(o, T, 'EUR'), st = P.steps(o, T);
-    assert.equal(c === null, k === 'same'); assert.equal(st.length > 0, k === 'full' || k === 'rules', from + to);
+    assert.equal(c === null, k === 'same' || k === 'refused');
+    if (c) for (const r of c.rows) { for (const x of r.sources) assert.ok(D.sources[x], from + to + r.id); if (r.kind === 'published') assert.ok(r.sources.length && r.min >= 0 && (r.max === null || r.max >= r.min), from + to + r.id); assert.equal(typeof r.label + typeof r.note, 'stringstring'); } assert.equal(st.length > 0, ['full', 'prices', 'rules', 'unsure'].includes(k), from + to);
     for (const x of st) assert.ok(D.sources[x.source]);
     if (P.dates(o, T).known) for (const x of st) if (x.title !== 'Health certificate for Switzerland') assert.ok(x.to && x.to >= T && x.to <= '2027-09-01', from + to + x.title);
   }
@@ -113,4 +114,39 @@ test('USA: dogs from high-risk countries need 30 plus 28 days, others and cats d
   assert.ok(!P.steps(s({ from: 'IN', to: 'US', species: 'cat' }), T).some(x => /Screwworm/.test(x.title)));
   assert.equal(P.coverage('PR', 'US'), 'open');
   assert.equal(D.usHigh.size, 111);
+});
+
+test('Australia: 21 days, then 180 days after the blood sample', () => {
+  const o = s({ from: 'DE', to: 'AU', rabies: false });
+  assert.equal(P.dates(o, T).earliest, P.addDays(T, 201));
+  const done = { from: 'CH', to: 'AU', rabiesDate: '2026-06-01', blood: true, bloodDate: '2026-07-01' };
+  assert.equal(P.dates(s(done), T).earliest, P.addDays(T, 56)); // the permit takes longest here
+  assert.equal(P.facts(s(Object.assign({}, done, { arrival: '2027-07-02' })), T).bloodOk, false); // sample older than 12 months
+  assert.equal(P.verdict(s({ from: 'DE', to: 'AU', age: 'm7' }), T).level, 'stop');
+});
+test('New Zealand: 6 months after vaccination and chip scan', () => {
+  assert.equal(P.dates(s({ from: 'DE', to: 'NZ', rabies: false }), T).earliest, '2027-06-29');
+  assert.equal(P.dates(s({ from: 'SG', to: 'NZ', rabies: false }), T).earliest, '2027-06-29');
+  assert.equal(P.dates(s({ from: 'DE', to: 'NZ', rabiesDate: '2026-12-01' }), T).earliest, '2027-06-29');
+  assert.equal(P.monthsBefore('2027-08-31', 6), '2027-02-28');
+});
+test('Australia and New Zealand: groups, refused origins and unread guides', () => {
+  assert.deepEqual([P.coverage('LK', 'AU'), P.coverage('IN', 'NZ'), P.coverage('NZ', 'AU'), P.coverage('AU', 'NZ')], ['refused', 'refused', 'rules', 'rules']);
+  assert.deepEqual([P.coverage('JP', 'AU', 'dog'), P.coverage('JP', 'AU', 'cat')], ['open', 'rules']);
+  assert.equal(P.verdict(s({ from: 'LK', to: 'AU' }), T).title, 'Not directly from this country'); assert.equal(P.costs(s({ from: 'LK', to: 'AU' }), T, 'AUD'), null);
+  for (const g of [D.auGroup, D.nzGroup]) { const all = [1, 2, 3].flatMap(n => [...g[n]]); assert.equal(new Set(all).size, all.length); for (const c of all) assert.ok(D.countries.includes(c) || ['PN', 'CC', 'CX', 'NF'].includes(c), c); }
+});
+test('Sri Lanka: main steps, no dates while official pages disagree', () => {
+  const o = s({ from: 'DE', to: 'LK' });
+  assert.equal(P.coverage('DE', 'LK'), 'unsure'); assert.equal(P.dates(o, T).known, false); assert.ok(P.steps(o, T).every(x => !x.from && !x.to));
+});
+test('Switzerland and Canada prices', () => {
+  const row = (o, cur, id) => P.costs(s(o), T, cur).rows.find(x => x.id === id);
+  let r = row({ from: 'CH', to: 'GB' }, 'GBP', 'mover'); assert.deepEqual([r.min, r.max].map(Math.round), [1100, 1500]);
+  r = row({ from: 'CH', to: 'FR' }, 'CHF', 'hold'); assert.deepEqual([r.min, r.max].map(Math.round), [115, 230]);
+  assert.equal(row({ from: 'CH', to: 'CA' }, 'CAD', 'mover').kind, 'missing');
+  r = row({ from: 'CA', to: 'DE', pets: 2 }, 'CAD', 'mover'); assert.deepEqual([r.min, r.max].map(Math.round), [8000, 17000]);
+  r = row({ from: 'DE', to: 'CA', pets: 2 }, 'CAD', 'inspection'); assert.equal(+r.min.toFixed(2), 43.11);
+  assert.equal(row({ from: 'DE', to: 'CA', snub: true }, 'CAD', 'hold'), undefined);
+  assert.equal(row({ from: 'CA', to: 'AU' }, 'AUD', 'quarantineDiy').part, 'diy'); assert.equal(row({ from: 'DE', to: 'AU' }, 'AUD', 'quarantine').part, 'both');
 });

@@ -37,6 +37,19 @@
     cfiaTool: { name: 'CFIA: bringing pets to Canada', url: 'https://inspection.canada.ca/en/importing-food-plants-animals/pets', read: '2026-12-28', official: true },
     ehc: { name: 'UK government: notes for certificate 2923', url: 'https://assets.publishing.service.gov.uk/media/653f91c9e6c9680014aa9cfa/2923NFG.pdf', read: '2026-12-28', official: true },
     cbsa: { name: 'CBSA: inspections and fees', url: 'https://www.cbsa-asfc.gc.ca/services/fpa-apa/fees-droits-eng.html', read: null, official: true },
+    cfiaFee: { name: 'CFIA: fees notice', url: 'https://inspection.canada.ca/en/about-cfia/acts-and-regulations/list-acts-and-regulations/cfia-fees-notice', read: '2026-12-29', official: true },
+    pta: { name: 'Pet Travel Advisors: pet shipping costs from Canada', url: 'https://pettraveladvisors.ca/blog/how-much-does-pet-shipping-cost-canada/', read: '2026-12-29' },
+    swiss: { name: 'SWISS: travelling with animals', url: 'https://www.swiss.com/ch/en/prepare/special-care/animals-travelling', read: '2026-12-29' },
+    lhHold: { name: 'Lufthansa: animals in the hold', url: 'https://www.lufthansa.com/au/en/tiere-als-uebergepaeck', read: null },
+    lhCabin: { name: 'Lufthansa: animals in the cabin', url: 'https://www.lufthansa.com/dk/en/tiere-als-handgepaeck', read: '2026-12-29' },
+    clicktrans: { name: 'Clicktrans: what animal transport costs', url: 'https://clicktrans.de/info/was-kostet-ein-tiertransport', read: null },
+    au3: { name: 'Australian Department of Agriculture: step-by-step guides', url: 'https://www.agriculture.gov.au/biosecurity-trade/cats-dogs/how-to-import/step-by-step-guides', read: null, official: true },
+    nzIhs: { name: 'New Zealand MPI: 2026 import health standard for cats and dogs', url: 'https://www.mpi.govt.nz/dmsdocument/71909-Cats-and-Dogs-2026-Import-Health-Standard', read: null, official: true },
+    nzList: { name: 'New Zealand MPI: approved countries', url: 'https://www.mpi.govt.nz/dmsdocument/2040/direct', read: '2026-12-29', official: true },
+    nzFee: { name: 'New Zealand MPI: fees for bringing pets', url: 'https://www.mpi.govt.nz/bring-send-to-nz/pets-travelling-to-nz/fees-and-charges-when-bringing-pets-to-nz', read: '2026-12-29', official: true },
+    lkCat: { name: 'Australian government: cats to Sri Lanka', url: 'https://micor.agriculture.gov.au/live-animals/sri_lanka/cats', read: null, official: true },
+    lkDog: { name: 'Australian government: dogs to Sri Lanka', url: 'https://micor.agriculture.gov.au/live-animals/sri_lanka/dogs', read: null, official: true },
+    daphIn: { name: 'Sri Lanka DAPH: import', url: 'https://daph.gov.lk/services/imp1', read: null, official: true },
     relo: { name: 'ReloAdvisor: pet relocation costs 2026', url: 'https://blog.reloadvisor.org/en/guides/advice/international-pet-relocation-costs-guide', read: null },
     aircanada: { name: 'Air Canada: travelling with your pet', url: 'https://www.aircanada.com/ca/en/ado/home/plan/special-assistance/pets.html', read: null },
     fetchapet: { name: 'Fetchapet: pet travel to Canada', url: 'https://fetchapet.co.uk/pet-export/canada.html', read: null },
@@ -48,7 +61,7 @@
   };
 
   // Units of currency per euro, ECB reference rates of 28 December 2026.
-  const rates = { date: '2026-12-28', EUR: 1, GBP: 0.83538, CAD: 1.5321, USD: 1.0677 };
+  const rates = { date: '2026-12-28', EUR: 1, GBP: 0.83538, CAD: 1.5321, USD: 1.0677, CHF: 0.9237, AUD: 1.6424, NZD: 1.9853 };
 
   // German vets may charge one to three times the listed fee; VAT of 19% is added.
   const got = fee => ({ min: fee * 1.19, max: fee * 3 * 1.19, cur: 'EUR' });
@@ -82,7 +95,7 @@
         { id: 'chip', part: 'both', label: 'Vet: microchip', when: noChip, note: 'Not a Canadian rule, but the UK export certificate asks for one according to a UK mover.' },
         { id: 'rabies', part: 'both', label: 'Vet: rabies vaccination', when: needRabies, note: 'UK vets set their own prices.' },
         { id: 'cert', part: 'both', label: 'Vet: check-up and export papers', note: 'Ask whether you need export health certificate 2923 or a rabies certificate is enough for your airline. A mover may include this.' },
-        { id: 'inspection', part: 'both', label: 'Canadian border inspection', price: { min: 35.98, max: 36.95, cur: 'CAD' }, extra: { min: 6.00, max: 6.16 }, source: 'cbsa', source2: 'relo', note: 'First pet, then a small amount for each extra pet, plus tax. Rises every 31 March; the higher figure comes from a 2026 cost guide.' },
+        { id: 'inspection', part: 'both', label: 'Canadian border inspection', price: { min: 36.95, max: 36.95, cur: 'CAD' }, extra: { min: 6.16, max: 6.16 }, source: 'cfiaFee', note: 'First pet, then CA$6.16 for each extra pet, plus tax. Rate from 31 March 2026; it changes every year.' },
         { id: 'cabin', part: 'diy', label: 'Air Canada, pet in the cabin', when: s => s.size === 'cabin', price: { min: 100, max: 120, cur: 'CAD' }, per: 'pet', source: 'aircanada', note: 'International, one way, on top of your own ticket.' },
         { id: 'hold', part: 'diy', label: 'Air Canada, pet in the hold', when: s => s.size === 'hold' && !(s.snub && dog(s)), price: { min: 270, max: 324, cur: 'CAD' }, per: 'pet', source: 'aircanada', note: 'International, one way, on top of your own ticket. 45 kg limit including the crate.' },
         { id: 'cargo', part: 'diy', label: 'Air cargo', when: s => s.size === 'cargo' || (s.size === 'hold' && s.snub && dog(s)), note: 'Your pet does not fit Air Canada’s hold rules, so you need a cargo quote.' },
@@ -117,23 +130,66 @@
       ]
     }
   };
-  // Any other pair of countries: no transport price was checked. Vet and border lines are filled only where a source covers them.
+
+  // Published transport prices outside the three full routes. Each returns null when no price was found.
+  const has = (t, c) => t.split(' ').includes(c);
+  const EU = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE';
+  // Driving with the pet through the Channel tunnel or by ferry is a real option on these pairs.
+  const road = (a, b) => ['DE-GB', 'CH-GB', 'GB-CH'].includes(a + '-' + b);
+  const inCad = (n, cur) => n / rates[cur] * rates.CAD;
+  function flight(a, b) {
+    const other = a === 'CH' ? b : b === 'CH' ? a : null;
+    if (other && (has(EU, other) || has('NO IS', other))) return { airline: 'SWISS', cabin: { min: 90, max: 110, cur: 'CHF' }, hold: { min: 115, max: 230, cur: 'CHF' }, sources: ['swiss'], sources2: ['swiss'], note: 'One way within Europe, on top of your own ticket. Changing planes can add CHF 170. Enter 0 as your quote if you go by car instead.' };
+    if (other === 'CA') return { airline: 'SWISS or Air Canada', cabin: { min: 100, max: inCad(160, 'CHF'), cur: 'CAD' }, hold: { min: 270, max: inCad(440, 'CHF'), cur: 'CAD' }, sources: ['swiss', 'aircanada'], sources2: ['swiss', 'aircanada'], note: 'One way, on top of your own ticket. Air Canada publishes CA$100 to CA$120 in the cabin and CA$270 to CA$324 in the hold. SWISS publishes CHF 140 to 160 and CHF 220 to 440 for long flights, which we take to include Canada.' };
+    if ((a === 'CA' && b === 'DE') || (a === 'DE' && b === 'CA')) return { airline: 'Air Canada or Lufthansa', cabin: { min: 100, max: 200, cur: 'CAD' }, hold: { min: 270, max: 570, cur: 'CAD' }, sources: ['aircanada', 'lhCabin'], sources2: ['aircanada', 'lhHold'], note: 'One way, on top of your own ticket. Air Canada publishes CA$100 to CA$120 in the cabin and CA$270 to CA$324 in the hold. Lufthansa publishes CA$180 to CA$200 and CA$285 to CA$570 for long flights.' };
+    if ((a === 'CA' && has(EU, b)) || (b === 'CA' && has(EU, a))) return { airline: 'Air Canada', cabin: { min: 100, max: 120, cur: 'CAD' }, hold: { min: 270, max: 324, cur: 'CAD' }, sources: ['aircanada'], sources2: ['aircanada'], note: 'International, one way, on top of your own ticket. Check that it flies your route and takes pets on it.' };
+    return null;
+  }
+  function moverPrice(a, b) {
+    if (road(a, b) && a !== 'DE') return { price: { min: 1100, max: 1500, cur: 'GBP' }, source: 'luxury', note: 'Private road transport between Zurich and London, an estimated starting price for one trip.', movers: [['Luxurious Pet Move Abroad', sources.luxury.url, 'Private road transport between Zurich and London']] };
+    if ((a === 'DE' && b === 'CH') || (a === 'CH' && b === 'DE')) return { price: { min: 53, max: null, cur: 'EUR' }, source: 'clicktrans', note: 'A transport marketplace shows €53 to €121 for Stuttgart to Zurich, 220 km. Longer trips cost more. Ask whether the driver handles the border papers.', movers: [['Clicktrans', sources.clicktrans.url, 'Marketplace where transport companies bid'], ['Tiertransport24', 'https://tiertransport24.com', 'German animal transport by road, also to Switzerland']] };
+    if (a !== 'CA') return null;
+    const p = b === 'US' ? [2500, 7000] : b === 'MX' ? [3500, 8000] : b === 'GB' ? [4500, 9000] : has(EU, b) ? [4000, 8500] : b === 'JP' ? [5000, 9500] : has('HK SG PH CN IN AE', b) ? [5000, 10000] : has('AU NZ', b) ? [9000, 15000] : null;
+    return p && { price: { min: p[0], max: p[1], cur: 'CAD' }, per: 'pet', source: 'pta', note: 'A Canadian mover’s door-to-door estimate, with export papers and customs clearance' + (has('AU NZ', b) ? ' and quarantine' : '') + '. Vet visits, laboratory tests and taxes are extra. Counted per pet; ask for a price for more than one.', movers: [['Pet Travel Advisors', sources.pta.url, 'From Canada, door-to-door estimates published']] };
+  }
+  // Any other pair of countries: a line is filled only where a source covers it.
+  const isSet = (s, t, g) => !!s.rule && s.rule.set === t && (!g || g.includes(s.rule.group));
+  const downUnder = s => isSet(s, 'au', [2, 3]) || isSet(s, 'nz', [2, 3]);
+  const lead = s => ['gb', 'eu', 'ch'].includes(s.rule.set);
+  const noHold = s => s.size === 'cargo' || (s.size === 'hold' && s.snub && dog(s));
+  const fly = s => flight(s.from, s.to), drive = s => road(s.from, s.to), mp = s => moverPrice(s.from, s.to);
+  // From Canada the published mover price already includes quarantine, so there it is a do-it-yourself cost.
+  const quarantine = part => ({ id: 'quarantine' + (part === 'diy' ? 'Diy' : ''), part, label: 'Government quarantine', when: s => downUnder(s) && (part === 'diy') === (s.from === 'CA'),
+    price: s => s.to === 'AU' ? { min: 2312, max: null, cur: 'AUD' } : null, per: 'pet', source: s => s.to === 'AU' ? 'relo' : null,
+    note: s => s.to === 'AU' ? 'A 2026 cost guide’s minimum for 10 days, with booking, import charge, inspections and airport handling.' + (s.rule.group === 3 ? ' For 30 days it comes to A$3,432.' : '') + ' We could not open the official fee page. Counted per pet.' : 'At least 10 days in an approved facility. Each facility sets its own price.' });
   const general = [
     { id: 'chip', part: 'both', label: 'Vet: microchip', when: s => noChip(s) && s.from !== 'DE', note: 'Ask your vet.' },
     { id: 'chipDe', part: 'both', label: 'Vet: fitting the microchip', when: s => noChip(s) && s.from === 'DE', price: got(10.24), per: 'pet', source: 'got', note: 'Fee item 238, one to three times the listed rate, with VAT. The chip itself is extra.' },
     { id: 'rabies', part: 'both', label: 'Vet: rabies vaccination', when: s => s.rule && s.rule.rabies && needRabies(s) && s.from !== 'DE', note: 'Ask your vet.' },
     { id: 'rabiesDe', part: 'both', label: 'Vet: check-up and rabies injection', when: s => s.rule && s.rule.rabies && needRabies(s) && s.from === 'DE', price: got(23.62 + 11.50), per: 'pet', source: 'got', note: 'Fee items 16 and 221, one to three times the listed rate, with VAT. The vaccine is extra.' },
-    { id: 'lab', part: 'both', label: 'Rabies blood test, laboratory', when: s => s.rule && s.rule.set !== 'us' && s.rule.blood && !s.bloodOk, price: { min: 81.05, max: 81.05, cur: 'EUR' }, per: 'pet', source: 'ages', note: 'The Austrian state laboratory, price for customers outside the EU without VAT. One example; confirm approval before you send a sample.' },
-    { id: 'labUs', part: 'both', label: 'Rabies blood test, laboratory', when: s => s.rule && s.rule.set === 'us' && s.rule.blood && !s.bloodOk, note: 'Must be a laboratory approved by the CDC.' },
+    { id: 'lab', part: 'both', label: 'Rabies blood test, laboratory', when: s => s.rule && lead(s) && s.rule.blood && !s.bloodOk, price: { min: 81.05, max: 81.05, cur: 'EUR' }, per: 'pet', source: 'ages', note: 'The Austrian state laboratory, price for customers outside the EU without VAT. One example; confirm approval before you send a sample.' },
+    { id: 'labUs', part: 'both', label: 'Rabies blood test, laboratory', when: s => s.rule && !lead(s) && s.rule.blood && !s.bloodOk, note: s => s.rule.set === 'us' ? 'Must be a laboratory approved by the CDC.' : 'Must be a laboratory that the destination accepts.' },
     { id: 'facility', part: 'both', label: 'CDC-registered animal care facility on arrival', when: s => s.rule && s.rule.set === 'us' && s.rule.blood, note: 'Includes an examination and a new rabies vaccination. The owner pays; each facility sets its price.' },
     { id: 'sample', part: 'both', label: 'Blood sample and courier to the laboratory', when: s => s.rule && s.rule.blood && !s.bloodOk, note: 'Your vet takes and sends the sample.' },
     { id: 'worm', part: 'both', label: 'Vet: tapeworm treatment', when: s => s.rule && s.rule.worm && dog(s), note: 'Ask your vet.' },
-    { id: 'papers', part: 'both', label: 'Travel papers', when: s => !(s.rule && s.rule.doc === 'passport' && s.passport), note: s => s.to === 'US' ? 'The CDC dog form is free. Your vet, the state or the airline may charge for or ask for other papers.' : 'Pet passport or health certificate, and a permit where the country asks for one.' },
-    { id: 'inspection', part: 'both', label: 'Canadian border inspection', when: s => s.to === 'CA' && s.from !== 'US', price: { min: 35.98, max: 36.95, cur: 'CAD' }, extra: { min: 6.00, max: 6.16 }, source: 'cbsa', source2: 'relo', note: 'First pet, then a small amount for each extra pet, plus tax. Rises every 31 March; the higher figure comes from a 2026 cost guide.' },
-    { id: 'transport', part: 'diy', label: 'Pet ticket, ferry or air cargo', note: 'Ask the airline or ferry company before you book your own ticket.' },
-    { id: 'crate', part: 'diy', label: 'Travel crate or carrier', note: 'Measure your pet first, then check the carrier’s size limits.' },
-    { id: 'arrival', part: 'diy', label: 'Customs and handling on arrival', note: 'Often applies to air cargo. Ask the airline what the arrival airport charges.' },
-    { id: 'mover', part: 'pro', label: 'Pet mover', note: 'We have not checked mover prices for this route yet. Use the brief below to ask.' }
+    { id: 'papers', part: 'both', label: 'Travel papers', when: s => !(s.rule && s.rule.doc === 'passport' && s.passport), note: s => s.to === 'US' ? 'The CDC dog form is free. Your vet, the state or the airline may charge for or ask for other papers.' : downUnder(s) ? 'The official health certificate and its stamp. The permit is listed separately.' : 'Pet passport or health certificate, and a permit where the country asks for one.' },
+    { id: 'inspection', part: 'both', label: 'Canadian border inspection', when: s => s.to === 'CA' && s.from !== 'US', price: { min: 36.95, max: 36.95, cur: 'CAD' }, extra: { min: 6.16, max: 6.16 }, source: 'cfiaFee', note: 'First pet, then CA$6.16 for each extra pet, plus tax. Rate from 31 March 2026; it changes every year.' },
+    { id: 'tests', part: 'both', label: 'Vet: parasite treatment, tests and check-up', when: s => isSet(s, 'au') || isSet(s, 'nz') || isSet(s, 'lk'), note: 'Several visits in the last weeks before travel. Ask your vet for one price for all of them.' },
+    { id: 'permitAu', part: 'both', label: 'Australian import permit', when: s => isSet(s, 'au', [2, 3]), price: { min: 603, max: 626, cur: 'AUD' }, extra: { min: 288, max: 299 }, source: 'au3', source2: 'relo', note: 'The official page we read gives A$603, then A$288 for each extra pet. A 2026 cost guide gives A$626 and A$299.' },
+    { id: 'permitNz', part: 'both', label: 'New Zealand import permit', when: s => isSet(s, 'nz', [2, 3]), price: { min: 268.24, max: 268.24, cur: 'NZD' }, source: 'nzFee', note: 'With tax. Ask whether one permit covers all your pets.' },
+    { id: 'inspectNz', part: 'both', label: 'New Zealand border inspection', when: s => isSet(s, 'nz', [2, 3]), price: { min: 374.05, max: 374.05, cur: 'NZD' }, extra: { min: 124.68, max: 124.68 }, source: 'nzFee', note: 'First pet, then NZ$124.68 for each extra pet, with tax.' },
+    quarantine('both'), quarantine('diy'),
+    { id: 'petfare', part: 'diy', label: 'Pet ticket for the Channel crossing', when: drive, price: { min: 15, max: 24, cur: 'GBP' }, per: 'pet', source: 'leshuttlePet', source2: 'dfds', note: 'DFDS Dover to France £15 in the vehicle, LeShuttle £24, each way.' },
+    { id: 'car', part: 'diy', label: 'Car on the crossing', when: s => drive(s) && !s.driving, price: { min: 124, max: null, cur: 'GBP' }, source: 'leshuttleCar', note: 'LeShuttle Standard ticket, one way, "from" price. Dates and vehicle size change it.' },
+    { id: 'fuel', part: 'diy', label: 'Fuel, tolls and motorway sticker', when: s => drive(s) && !s.driving, note: 'Depends on your car and starting point.' },
+    { id: 'cabin', part: 'diy', label: s => fly(s).airline + ', pet in the cabin', when: s => fly(s) && s.size === 'cabin', price: s => fly(s).cabin, per: 'pet', source: s => fly(s).sources[0], source2: s => fly(s).sources[1], note: s => fly(s).note + (/SWISS|Lufthansa/.test(fly(s).airline) ? ' SWISS and Lufthansa allow at most 8 kg with the bag.' : '') },
+    { id: 'hold', part: 'diy', label: s => fly(s).airline + ', pet in the hold', when: s => fly(s) && s.size === 'hold' && !noHold(s), price: s => fly(s).hold, per: 'pet', source: s => fly(s).sources2[0], source2: s => fly(s).sources2[1], note: s => fly(s).note },
+    { id: 'cargo', part: 'diy', label: 'Air cargo', when: s => fly(s) && noHold(s), note: 'Your pet does not fit the hold rules we read, so you need a cargo quote.' },
+    { id: 'harc', part: 'diy', label: 'Heathrow Animal Reception Centre', when: s => s.from === 'CA' && s.to === 'GB', price: { min: 104 + 213, max: 104 + 293, cur: 'GBP' }, extra: { min: 55, max: 55 }, source: 'harc', note: 'If you arrive at Heathrow: £104 collection plus £213 with papers checked in advance, or £293 without. £55 for each extra pet.' },
+    { id: 'transport', part: 'diy', label: s => s.to === 'GB' && s.from === 'CA' ? 'Air cargo to the UK' : 'Pet ticket, ferry or air cargo', when: s => !fly(s) && !drive(s), note: 'Ask the airline or ferry company before you book your own ticket.' },
+    { id: 'crate', part: 'diy', label: 'Travel crate or carrier', when: s => !drive(s), note: 'Measure your pet first, then check the carrier’s size limits.' },
+    { id: 'arrival', part: 'diy', label: 'Customs and handling on arrival', when: s => !drive(s), note: 'Often applies to air cargo. Ask the airline what the arrival airport charges.' },
+    { id: 'mover', part: 'pro', label: 'Pet mover', price: s => mp(s) && mp(s).price, per: s => mp(s) && mp(s).per, source: s => mp(s) && mp(s).source, note: s => mp(s) ? mp(s).note : ['CHCA', 'CACH'].includes(s.from + s.to) ? 'We looked and found no published price for this route. Use the brief below to ask.' : 'We have not checked mover prices for this route yet. Use the brief below to ask.' }
   ];
 
   // Entry rules belong to the destination. Each destination sorts origins into groups, so one rule set serves every origin.
@@ -146,6 +202,11 @@
   // CDC list of high-risk countries for dog rabies, page of 15 April 2026. It also names Ceuta and Melilla.
   const usHigh = set('AF DZ AO AM AZ BD BY BZ BJ BO BW BR BN BF BI KH CM CF TD CN CO KM CI CU CD DJ DO EC EG SV GQ ER SZ ET GA GM GE GH GT GN GW GY HT HN IN ID IR IQ IL PS JO KZ KE KW KG LA LB LS LR LY MG MW MY ML MR MD MN MA EH MZ MM NA NP NE NG KP OM PK PE PH QA CG RU RW ST SN SL SO ZA SS LK SD SR SY TJ TZ TH TL TG TN TR TM UG UA AE UZ VE VN YE ZM ZW');
   const usTerritory = set('AS GU MP PR VI');
+  // Australia: groups from its step-by-step guides. New Zealand: approved country list of 13 May 2026. Any origin not named is refused.
+  const auGroup = { 1: set('NZ'), 2: set('AS BH BB CX CK FK FM FJ PF GU IS JP KI MU NR NC NU PW PG WS SG SB TO TV VU WF'),
+    3: set('AG AR AT BS BE BM BN BG CA KY CL HR CY CZ DK GL EE FI FR DE GI GR HK HU IE IL IT JM KW LV LI LT LU MO MT MC ME NL MP NO PL PT PR QA RE KN LC VC RS SC SK SI ZA KR ES SE CH TW TT AE GB US UY VG VI') };
+  const nzGroup = { 1: set('AU CC NF'), 2: set('AS BH BB CX CK FK FJ PF GU IS JP KI MH MU FM NR NC NU PW PG PN SG SB TO TV VU WF WS'),
+    3: set('AG AR AW AT BS BE BM VG BN BG BQ CA KY CL HR CW CY CZ DK EE FI FR DE GI GR GL HK HU IE IL IT JM KR KW LV LI LT LU MO MY MT MC ME NL MP NO PL PT PR QA RE RS SC SK SI SX ZA ES KN LC VC SE CH TW TT AE GB US UY VI') };
   const wormFree = set('FI IE MT NO');
 
   // Countries whose rules we have not checked, but whose official page we opened and confirmed.
@@ -155,9 +216,8 @@
     NZ: ['New Zealand Ministry for Primary Industries: cats and dogs', 'https://www.mpi.govt.nz/bring-send-to-nz/pets-travelling-to-nz/bringing-cats-and-dogs-to-nz/', 'New rules apply to all arrivals from 1 April 2027.'],
     SG: ['Singapore Animal and Veterinary Service: dogs and cats', 'https://avs.nparks.gov.sg/pets/importing-exporting-a-pet/import/dogs-and-cats/', 'Singapore sorts countries by rabies risk. Some pets must stay in quarantine.'],
     JP: ['Japan Animal Quarantine Service: dogs and cats', 'https://www.maff.go.jp/aqs/english/animal/dog/index.html', 'Pets that do not meet the rules can be held for up to 180 days.'],
-    LK: ['Sri Lanka Department of Animal Production and Health: import', 'https://daph.gov.lk/services/imp1', 'Sri Lanka asks for an import permit.'],
     NO: ['Norwegian Food Safety Authority: travelling with pets', 'https://mattilsynet.no/en/animals/guide-travelling-with-pets-to-norway', 'Norway has strict rules for former stray animals.']
   };
   const countries = 'AF AL DZ AS AD AO AI AG AR AM AW AC AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BR VG BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU MK MP NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VA VE VN VI WF EH YE ZM ZW'.split(' ');
-  return { general, eu, passport, euListed, gbListed, euTerritory, usHigh, usTerritory, wormFree, authorities, countries, checked: '2026-12-29', sources, rates, routes };
+  return { flight, moverPrice, road, auGroup, nzGroup, general, eu, passport, euListed, gbListed, euTerritory, usHigh, usTerritory, wormFree, authorities, countries, checked: '2026-12-29', sources, rates, routes };
 });
