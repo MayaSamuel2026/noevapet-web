@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert');
 const P = require('../plan.js'), D = require('../data.js');
 const T = '2026-12-29';
-const base = { route: 'de-gb', species: 'dog', pets: 1, age: 'adult', chip: true, rabies: true, rabiesDate: '2026-05-04', passport: true, driving: true, canDrive: true, arrival: '2027-03-01', size: 'hold' };
+const base = { from: 'DE', to: 'GB', species: 'dog', pets: 1, age: 'adult', chip: true, rabies: true, rabiesDate: '2026-05-04', passport: true, driving: true, canDrive: true, arrival: '2027-03-01', size: 'hold' };
 const s = o => Object.assign({}, base, o);
 
 test('21 full days: a first vaccination today allows arrival on day 22', () => {
@@ -14,18 +14,18 @@ test('a vaccination given before the chip, or without a date, does not count', (
   assert.equal(P.facts(s({ rabiesDate: '2027-01-05' }), T).rabiesOk, false);
 });
 test('Sri Lanka from zero: 30 days, then 3 months', () => {
-  assert.equal(P.dates(s({ route: 'lk-gb', rabies: false }), T).earliest, '2027-04-28');
+  assert.equal(P.dates(s({ from: 'LK', to: 'GB', rabies: false }), T).earliest, '2027-04-28');
 });
 test('Sri Lanka: a blood sample taken too early must be repeated', () => {
-  const early = s({ route: 'lk-gb', rabiesDate: '2026-11-01', blood: true, bloodDate: '2026-11-20' });
+  const early = s({ from: 'LK', to: 'GB', rabiesDate: '2026-11-01', blood: true, bloodDate: '2026-11-20' });
   assert.equal(P.facts(early, T).bloodOk, false);
-  const ok = s({ route: 'lk-gb', rabiesDate: '2026-10-01', blood: true, bloodDate: '2026-11-05' });
+  const ok = s({ from: 'LK', to: 'GB', rabiesDate: '2026-10-01', blood: true, bloodDate: '2026-11-05' });
   assert.equal(P.dates(ok, T).earliest, '2027-02-05');
 });
 test('latest sample date always leaves 3 months, including month ends', () => {
   for (const a of ['2027-02-28', '2027-03-01', '2027-05-31', '2028-02-29']) {
     const d = P.latestSample(a);
-    assert.ok(P.addMonths(d, 3) <= a, a); assert.ok(P.addMonths(P.addDays(d, 1), 3) > a, a);
+    assert.ok(P.addMonths(d, 3) <= a && P.addDays(d, 90) <= a, a); const n = P.addDays(d, 1); assert.ok(P.addMonths(n, 3) > a || P.addDays(n, 90) > a, a);
   }
 });
 test('arrival before the earliest date is not feasible', () => {
@@ -34,12 +34,12 @@ test('arrival before the earliest date is not feasible', () => {
   assert.equal(P.dates(s({ arrival: '' }), T).feasible, false);
 });
 test('missing prices are listed, never counted as zero or guessed', () => {
-  const c = P.costs(s({ route: 'lk-gb' }), T, 'GBP');
+  const c = P.costs(s({ from: 'LK', to: 'GB' }), T, 'GBP');
   assert.deepEqual([c.pro.known, c.pro.missing.length], [0, 1]);
   assert.ok(c.diy.missing.includes('UK customs agent')); assert.equal(c.diy.max, null);
 });
 test('Heathrow charge: collection once, extra pets at 55', () => {
-  const r = P.costs(s({ route: 'lk-gb', pets: 3 }), T, 'GBP').rows.find(x => x.id === 'harc');
+  const r = P.costs(s({ from: 'LK', to: 'GB', pets: 3 }), T, 'GBP').rows.find(x => x.id === 'harc');
   assert.equal(Math.round(r.min), 427); assert.equal(Math.round(r.max), 507);
 });
 test('own quote replaces the published price, zero included', () => {
@@ -51,7 +51,7 @@ test('cats need no tapeworm treatment', () => {
   assert.ok(!P.steps(cat, T).some(x => /Tapeworm/.test(x.title))); assert.ok(!P.costs(cat, T, 'EUR').rows.some(x => x.id === 'worm'));
 });
 test('short-nosed dogs get cargo, not an Air Canada hold price', () => {
-  const ids = P.costs(s({ route: 'gb-ca', snub: true }), T, 'CAD').rows.map(x => x.id);
+  const ids = P.costs(s({ from: 'GB', to: 'CA', snub: true }), T, 'CAD').rows.map(x => x.id);
   assert.ok(ids.includes('cargo') && !ids.includes('hold'));
 });
 test('commercial or unsupported moves show no cost and no dates', () => {
@@ -62,6 +62,54 @@ test('commercial or unsupported moves show no cost and no dates', () => {
 test('every published price and step names a known source', () => {
   for (const [k, r] of Object.entries(D.routes)) {
     for (const i of r.items) { if (i.price) assert.ok(D.sources[i.source], k + i.id); if (i.source2) assert.ok(D.sources[i.source2]); }
-    for (const x of P.steps(s({ route: k }), T)) assert.ok(D.sources[x.source], x.title);
+    for (const x of P.steps(s({ from: k.slice(0, 2).toUpperCase(), to: k.slice(3).toUpperCase() }), T)) assert.ok(D.sources[x.source], x.title);
   }
+});
+
+test('origins are grouped by each destination', () => {
+  const r = (a, b) => P.ruleFor(a, b, 'dog');
+  assert.deepEqual([r('IN', 'FR').blood, r('US', 'FR').blood, r('GB', 'FR').doc, r('CH', 'FR').doc, r('DE', 'FR').doc], [true, false, 'cert', 'passport', 'passport']);
+  assert.deepEqual([r('IN', 'GB').blood, r('AU', 'GB').blood, r('RS', 'GB').blood, r('RS', 'DE').blood], [true, false, true, false]);
+  assert.deepEqual([r('IN', 'CH').blood, r('GB', 'CH').blood, r('IN', 'CA').blood], [true, false, false]);
+  assert.equal(r('DE', 'JP'), null);
+});
+test('tapeworm: Ireland, Finland, Malta and Great Britain only, not between exempt countries', () => {
+  assert.equal(P.ruleFor('DE', 'IE').worm, true); assert.equal(P.ruleFor('FI', 'IE').worm, false);
+  assert.equal(P.ruleFor('IE', 'GB').worm, false); assert.equal(P.ruleFor('DE', 'FR').worm, false);
+});
+test('unchecked destination: no rules, no dates, no published price', () => {
+  const o = s({ from: 'DE', to: 'TH' });
+  assert.equal(P.coverage('DE', 'TH'), 'open'); assert.equal(P.dates(o, T).known, false); assert.equal(P.steps(o, T).length, 0);
+  const c = P.costs(o, T, 'EUR'); assert.ok(c.rows.length && c.rows.every(x => x.kind === 'missing'));
+});
+test('Switzerland from a high-risk country: steps but no invented dates', () => {
+  const o = s({ from: 'IN', to: 'CH' });
+  assert.equal(P.dates(o, T).known, false); assert.ok(P.steps(o, T).length > 3); assert.ok(P.steps(o, T).every(x => x.done || (!x.from && !x.to)));
+  assert.equal(P.verdict(Object.assign(o, { age: 'm6' }), T).level, 'stop');
+});
+test('EU from an unlisted country: 30 days, then 90 days and 3 months', () => {
+  const e = P.dates(s({ from: 'IN', to: 'DE', rabies: false }), T).earliest;
+  assert.equal(e, '2027-04-28'); assert.ok(e >= P.addDays('2027-01-28', 90));
+});
+test('every pair of countries works and only names known sources', () => {
+  for (const from of D.countries) for (const to of D.countries) for (const species of ['dog', 'cat']) {
+    const o = s({ from, to, species, rabies: false, passport: false, arrival: '2027-09-01' }), k = P.coverage(from, to);
+    P.verdict(o, T); const c = P.costs(o, T, 'EUR'), st = P.steps(o, T);
+    assert.equal(c === null, k === 'same'); assert.equal(st.length > 0, k === 'full' || k === 'rules', from + to);
+    for (const x of st) assert.ok(D.sources[x.source]);
+    if (P.dates(o, T).known) for (const x of st) if (x.title !== 'Health certificate for Switzerland') assert.ok(x.to && x.to >= T && x.to <= '2027-09-01', from + to + x.title);
+  }
+});
+test('every country in a rule list can be chosen', () => {
+  const all = new Set(D.countries);
+  for (const l of [D.usHigh, D.eu, D.passport, D.gbListed, D.euListed]) for (const c of l) if (!['GG', 'IM', 'JE'].includes(c)) assert.ok(all.has(c), c);
+});
+
+test('USA: dogs from high-risk countries need 30 plus 28 days, others and cats do not wait', () => {
+  assert.equal(P.dates(s({ from: 'IN', to: 'US', rabies: false }), T).earliest, '2027-02-25');
+  assert.equal(P.dates(s({ from: 'DE', to: 'US', rabies: false }), T).earliest, T);
+  assert.equal(P.dates(s({ from: 'IN', to: 'US', species: 'cat', rabies: false }), T).earliest, T);
+  assert.equal(P.verdict(s({ from: 'DE', to: 'US', age: 'm3' }), T).level, 'stop');
+  assert.equal(P.coverage('PR', 'US'), 'open');
+  assert.equal(D.usHigh.size, 111);
 });
