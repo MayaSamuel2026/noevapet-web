@@ -79,7 +79,7 @@
       if (south && i.from === 'US') warn.push('Hawaii belongs to another group with its own rules. This plan is for the rest of the USA.');
       if (rule.set === 'au' && i.species === 'cat') warn.push('Australia does not admit Savannah, Safari, Chausie and Bengal cats.');
       if (rule.set === 'nz' && rule.group > 1) warn.push('New Zealand’s new rules apply to all arrivals from 1 April 2027. This plan follows them.');
-      if (rule.set === 'ch' && D.flight(i.from, i.to) && i.species === 'cat') warn.push('SWISS takes short-nosed cats only in the cabin.');
+      if (rule.set === 'ch' && D.flight(i.from, i.to) && (i.species === 'cat' || i.snub)) warn.push('SWISS takes short-nosed ' + i.species + 's only in the cabin.');
       if (rule.set === 'ca' && i.age !== 'adult') warn.push('Dogs under 8 months that travel without their owner need an extra vet certificate for Canada.');
       if (i.snub && i.route !== 'gb-ca') warn.push('Many carriers limit short-nosed breeds, and flying is riskier for them. Ask your vet and the carrier first.');
     }

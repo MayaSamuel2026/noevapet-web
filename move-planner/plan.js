@@ -25,7 +25,7 @@
   function baseRule(from, to, species) {
     if (from === to) return null;
     const euFrom = data.eu.has(from), pass = euFrom || data.passport.has(from);
-    if (to === 'GB') return { set: 'gb', doc: pass ? 'passport' : 'cert', blood: !pass && !data.gbListed.has(from), worm: !data.wormFree.has(from) };
+    if (to === 'GB') return { set: 'gb', doc: pass || data.euTerritory.has(from) || from === 'BL' ? 'passport' : 'cert', blood: !pass && !data.gbListed.has(from), worm: !data.wormFree.has(from) };
     if (data.eu.has(to)) return { set: 'eu', doc: pass ? 'passport' : 'cert', blood: !pass && !data.euListed.has(from), worm: ['FI', 'IE', 'MT'].includes(to) && !data.wormFree.has(from) };
     if (to === 'CH') { const p = pass || data.euTerritory.has(from); return { set: 'ch', doc: p ? 'passport' : 'cert', blood: !p && !data.euListed.has(from), worm: false }; }
     if (to === 'AU' || to === 'NZ') {

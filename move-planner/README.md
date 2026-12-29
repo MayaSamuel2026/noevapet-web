@@ -24,5 +24,11 @@ Before launch
 - Switzerland from high-risk countries: get the waiting time from the FSVO (its page gives none; a 2012 customs leaflet says 30 days, then 3 months after the sample). USA: recheck the screwworm list, and Mexico in particular.
 - Fetchapet's UK to Canada prices are from a page last changed in May 2024.
 - Fonts are stored in `fonts/` (SIL Open Font License).
-- Legal notice, privacy page, remove the draft bar and `noindex`.
+- `legal.html` and `privacy.html` are written. Update both before partners, analytics or a sending form are added.
+- `./release.sh <folder>` builds the public version. It uploads nothing.
+
+Publishing to noevapet.com (address and go-ahead are Frederick's decisions; checked read-only on 29 December 2026)
+- noevapet.com holds the older German site behind Coming Soon. All file names and sizes in the site folder and `assets` match the `production` branch, which Hostinger deploys there on every push. noevapet.de is deployed the same way from `production-de` and has the same content.
+- First switch off that automatic deployment for noevapet.com, or the next push to `production` overwrites the planner. Then deploy the release folder. Leave noevapet.de and both branches alone.
+- To go back, deploy the `production` branch to noevapet.com again. Hostinger also keeps daily backups of the account.
 - Quote requests are copied by the visitor. Sending them to movers needs a partner, consent and a privacy review.
