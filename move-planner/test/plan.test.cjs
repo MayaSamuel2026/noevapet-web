@@ -82,10 +82,12 @@ test('unchecked destination: no rules, no dates, no published price', () => {
   assert.equal(P.coverage('DE', 'TH'), 'open'); assert.equal(P.dates(o, T).known, false); assert.equal(P.steps(o, T).length, 0);
   const c = P.costs(o, T, 'EUR'); assert.ok(c.rows.length && c.rows.every(x => x.kind === 'missing'));
 });
-test('Switzerland from a high-risk country: steps but no invented dates', () => {
-  const o = s({ from: 'IN', to: 'CH' });
-  assert.equal(P.dates(o, T).known, false); assert.ok(P.steps(o, T).length > 3); assert.ok(P.steps(o, T).every(x => x.done || (!x.from && !x.to)));
-  assert.equal(P.verdict(Object.assign(o, { age: 'm6' }), T).level, 'stop');
+test('Switzerland from a high-risk country: 30 days, then 3 months, no pets under 7 months', () => {
+  const o = s({ from: 'LK', to: 'CH', rabies: false });
+  assert.equal(P.dates(o, T).earliest, '2027-04-28');
+  const st = P.steps(Object.assign({}, o, { arrival: '2027-09-01' }), T);
+  assert.equal(st.find(x => /^Swiss import permit/.test(x.title)).to, '2027-08-11'); assert.equal(st[st.length - 1].to, '2027-09-11');
+  assert.equal(P.verdict(Object.assign({}, o, { age: 'm6' }), T).level, 'stop');
 });
 test('EU from an unlisted country: 30 days, then 90 days and 3 months', () => {
   const e = P.dates(s({ from: 'IN', to: 'DE', rabies: false }), T).earliest;
@@ -98,7 +100,7 @@ test('every pair of countries works and only names known sources', () => {
     assert.equal(c === null, k === 'same' || k === 'refused');
     if (c) for (const r of c.rows) { for (const x of r.sources) assert.ok(D.sources[x], from + to + r.id); if (r.kind === 'published') assert.ok(r.sources.length && r.min >= 0 && (r.max === null || r.max >= r.min), from + to + r.id); assert.equal(typeof r.label + typeof r.note, 'stringstring'); } assert.equal(st.length > 0, ['full', 'prices', 'rules', 'unsure'].includes(k), from + to);
     for (const x of st) assert.ok(D.sources[x.source]);
-    if (P.dates(o, T).known) for (const x of st) if (x.title !== 'Health certificate for Switzerland') assert.ok(x.to && x.to >= T && x.to <= '2027-09-01', from + to + x.title);
+    if (P.dates(o, T).known) for (const x of st) if (!['Health certificate for Switzerland', 'Swiss vet and dog register'].includes(x.title)) assert.ok(x.to && x.to >= T && x.to <= '2027-09-01', from + to + x.title);
   }
 });
 test('every country in a rule list can be chosen', () => {

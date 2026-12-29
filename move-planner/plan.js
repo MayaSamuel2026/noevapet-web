@@ -66,7 +66,7 @@
   function dates(input, today) {
     const f = facts(input, today), r = f.rule, vacc = f.rabiesOk ? f.rabiesDate : today;
     const arrival = parse(f.arrival) === null ? null : f.arrival;
-    if (!r || r.refused || r.unsure || (r.set === 'ch' && r.blood)) return { known: false, earliest: null, arrival, feasible: false };
+    if (!r || r.refused || r.unsure) return { known: false, earliest: null, arrival, feasible: false };
     let earliest = today;
     if (['gb', 'eu', 'ch'].includes(r.set)) earliest = later(earliest, addDays(vacc, 22));
     if (south(r)) {
@@ -76,6 +76,7 @@
       if (r.group === 3 && r.set === 'au') earliest = later(earliest, addDays(f.bloodOk ? f.bloodDate : later(today, addDays(vacc, 21)), 180));
       if (r.group === 3 && r.set === 'nz') earliest = later(earliest, later(addMonths(vacc, 6), addMonths(f.bloodOk ? f.bloodDate : today, 6)));
     } else if (r.blood) earliest = later(earliest, (r.set === 'us' ? d => addDays(d, 28) : afterSample)(f.bloodOk ? f.bloodDate : later(today, addDays(vacc, 30))));
+    if (r.set === 'ch' && r.blood) earliest = later(earliest, addDays(today, 21)); // notice for the permit
     if (r.worm && f.species === 'dog') earliest = later(earliest, addDays(today, 1));
     return { known: true, earliest, arrival, feasible: arrival !== null && arrival >= earliest };
   }
@@ -100,7 +101,7 @@
     if (f.cover === 'refused') return { level: 'stop', title: 'Not directly from this country', text: 'We show no cost or dates, because this move is not possible in one step.' };
     if (blockers(f).length) return { level: 'stop', title: 'Get official advice first', text: 'Your answers fall outside an ordinary pet move, so we show no cost or dates.' };
     if (f.cover === 'open') return { level: 'open', title: 'We have not checked this country yet', text: 'We show no rules or dates for it, because a wrong rule can leave a pet refused or in quarantine. ' + (priced(f.from, f.to) ? 'We did find a published mover price. ' : '') + 'You can still use the quote brief and compare your own prices below.' };
-    if (f.cover === 'unsure') return { level: 'part', title: 'Possible, but get the rules in writing', text: 'The official pages we read do not agree on the permit and the tests. We show only the main steps and no dates. Ask Sri Lanka’s animal health department before you book.' };
+    if (f.cover === 'unsure') return { level: 'part', title: 'Possible, but get the rules in writing', text: 'Sri Lanka changed its rules in 2026, and some official pages still show older ones. We show the main steps without a calendar. Get the current conditions from its animal health department before you book.' };
     if (south(f.rule)) {
       const land = f.rule.set === 'au' ? 'Australia' : 'New Zealand';
       return f.rule.group === 1
@@ -137,9 +138,8 @@
         : ca ? 'Have the certificate written in English or French. The Canadian policy names no waiting time, but do not leave it this late.'
         : 'The chip goes in first or on the same visit. ' + (r.blood ? 'The blood test can follow after 30 days.' : 'Then wait at least 21 full days. Some vaccines need longer, so ask your vet.'), main, f.rabiesOk);
     if (r.blood) add(null, f.bloodOk ? f.bloodDate : lastSample, 'Rabies blood test',
-      ch ? 'A designated laboratory must do it. The Swiss page says long waiting times apply but gives no number. A Swiss customs leaflet from 2012 names 30 days before the sample and 3 months after it. Ask the authority for the current rule before you book.'
-        : f.bloodOk ? 'Done. Keep the laboratory report.' : us ? 'Sample at least 30 days after the first valid vaccination and at least 28 days before entry, sent to a CDC-approved laboratory. Without a valid result the dog must stay 28 days in quarantine.' : 'Sample at least 30 days after the vaccination, sent to an EU-approved laboratory. The result must be 0.5 IU/ml or more. Then wait ' + (gb ? '3 months from the sample date.' : 'at least 90 days before the health certificate is issued.'), us ? 'usHigh' : gb ? 'gbBlood' : ch ? 'chRules' : 'euEntry', f.bloodOk);
-    if (ch && r.blood) add(null, null, 'Swiss import permit for direct flights', 'Pets from high-risk countries that fly straight to Switzerland need a permit from the veterinary office.', 'chRules');
+      f.bloodOk ? 'Done. Keep the laboratory report.' : us ? 'Sample at least 30 days after the first valid vaccination and at least 28 days before entry, sent to a CDC-approved laboratory. Without a valid result the dog must stay 28 days in quarantine.' : 'Sample at least 30 days after the vaccination, sent to an EU-approved laboratory. The result must be 0.5 IU/ml or more. Then wait ' + (gb ? '3 months from the sample date.' : ch ? '3 months from the sample date. The certificate form also asks for 90 days between sample and certificate.' : 'at least 90 days before the health certificate is issued.'), us ? 'usHigh' : gb ? 'gbBlood' : ch ? 'chLaw' : 'euEntry', f.bloodOk);
+    if (ch && r.blood) add(null, at(-21), 'Swiss import permit for direct flights', 'Pets from high-risk countries that fly straight to Switzerland with their owner need a permit from the veterinary office. Apply online at least 21 days ahead.', 'chPermit');
     if (f.route === 'lk-gb') add(null, at(-28), 'Export permit and cargo booking', 'Ask Sri Lanka’s animal health department (DAPH) for the current steps. Book cargo space, a crate and a UK customs agent.', 'daph');
     else if (f.route === 'gb-ca') add(null, at(-30), 'Ask the airline for a pet place', 'Do this before you pay for your own ticket. Ask about your aircraft, crate size and the season.', 'aircanada');
     if (!f.route && gb) add(null, at(-30), 'Book an approved way in', 'Only certain routes and companies may bring pets in, except from Ireland. Ask the carrier for a pet place before you book your own ticket.', 'gbRoutes');
@@ -169,10 +169,14 @@
       : f.route === 'lk-gb' ? 'Pets are usually ready 2 to 4 hours after landing. Carry a signed statement that you are not selling or giving away your pet.'
       : gb ? 'Carry the papers and a signed statement that you are not selling or giving away your pet.'
       : ca ? 'Show the rabies certificate at the border.' + (f.from === 'US' ? '' : ' An inspection fee applies.')
-      : ch ? (r.doc === 'passport' ? 'Carry the pet passport. Not every border crossing accepts pets, and dogs with docked ears or tails may not enter.' : 'Take your pet to the red customs exit. Dogs with docked ears or tails may not enter.')
+      : ch ? (r.doc === 'passport' ? 'Carry the pet passport. Not every border crossing accepts pets.' : 'Direct flights must land in Zurich, Geneva or Basel, and pets sent as cargo only in Zurich or Geneva. Take your pet to the red customs exit.')
       : us ? 'Your pet is inspected and must look healthy.' + (r.blood ? ' The facility collects it before any onward travel.' : '')
       : r.doc === 'passport' ? 'Carry the pet passport.' + (data.eu.has(f.from) ? '' : ' Your pet is still checked at entry.') : 'Enter through a designated travellers’ point of entry and show the papers there.',
       f.route === 'de-gb' ? 'leshuttleRules' : f.route === 'lk-gb' ? 'harc' : gb ? 'gbCarrier' : ca ? 'cbsa' : ch ? 'chRules' : us ? (r.blood ? 'usHigh' : dog ? 'usLow' : 'usCats') : 'euEntry');
+    if (ch && dog) {
+      add(null, at(-30), 'Breed rules and docked dogs', 'Most cantons have their own rules for certain breeds, so ask the cantonal veterinary office. Dogs with docked tails or cropped ears may come only as part of your household move. Ask customs first.', 'chDocked');
+      add(at(0), at(10), 'Swiss vet and dog register', 'Take the dog to a Swiss vet within 10 days of arrival. The vet registers it in the national AMICUS database.', 'chDogs');
+    }
     return known ? byDate(out, a) : out;
   }
 
@@ -223,12 +227,12 @@
   function lankaSteps(dog) {
     const src = dog ? 'lkDog' : 'lkCat', step = (title, text, source, done) => ({ from: null, to: null, title, text, source: source || src, done: !!done });
     return [
-      step('Ask for written permission', 'Sri Lanka’s own page asks for an import permit. The Australian government says conditions changed in January 2026' + (dog ? ' and none are agreed for dogs' : ' and cats may not need one') + '. Ask the department which applies to you.', 'daphIn'),
+      step('Ask for written permission', 'Sri Lanka’s animal health department issues approval letters for dogs and cats before they travel. Apply through its import page and wait for the written answer before you book.', 'lkClear'),
       step('Microchip and vaccinations', 'An ISO microchip, and valid vaccinations against rabies and the usual ' + (dog ? 'dog' : 'cat') + ' diseases.'),
       ...(dog ? [step('Blood tests for dogs', 'Negative results for leishmania and heartworm within one month before departure. British notes also ask for a Babesia test. Ask which apply to you.')] : []),
       step('Parasite treatment', 'Against ticks, fleas and worms within 14 days before departure.'),
       step('Health certificate', 'An official vet issues it within 10 days before export.'),
-      step('Arrival', dog ? 'Tell the quarantine office before you travel. Ask how long your dog must stay in quarantine, and whether that can be at home.' : 'Tell the quarantine office before you travel. Cats stay in quarantine at home for 30 days.')
+      step('Arrival', 'Tell the quarantine office before you travel. Sri Lankan law sets at least 30 days of quarantine for every imported animal. ' + (dog ? 'Ask whether your dog can spend it at home.' : 'The conditions for cats from Australia allow it at home. Ask whether yours can too.'), 'lkQuar')
     ];
   }
 

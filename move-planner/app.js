@@ -59,7 +59,7 @@
     const show = { vacc: i.chip && i.rabies, bloodq: needsTest, blood: needsTest && i.blood, pass: !!rule && rule.doc === 'passport', 'to-gb': !rule || ['gb', 'eu', 'ch'].includes(rule.set), road: D.road(i.from, i.to), size: i.route === 'gb-ca' || !!D.flight(i.from, i.to), dog: i.species === 'dog' };
     document.querySelectorAll('[data-if]').forEach(e => { const k = e.dataset.if; e.hidden = !(k in show ? show[k] : k === i.route); });
     const south = !!rule && ['au', 'nz'].includes(rule.set), same = f.cover === 'same', au = D.authorities[i.to];
-    $('cover').textContent = { full: 'Rules, dates and prices checked', prices: 'Entry rules checked, some prices found', rules: 'Entry rules checked, transport prices not yet', unsure: 'Main steps only, official pages disagree', refused: 'Entry rules checked', open: 'Not checked yet', same: '' }[f.cover]; $('cover').className = 'cover ' + f.cover;
+    $('cover').textContent = { full: 'Rules, dates and prices checked', prices: 'Entry rules checked, some prices found', rules: 'Entry rules checked, transport prices not yet', unsure: 'Main steps checked, conditions to confirm', refused: 'Entry rules checked', open: 'Not checked yet', same: '' }[f.cover]; $('cover').className = 'cover ' + f.cover;
     $('vt').textContent = v.title; $('vx').textContent = v.text;
     const warn = same ? [] : stop.slice();
     if (!stop.length && !same && rule) {
@@ -88,7 +88,7 @@
     $('plan').hidden = off; $('when').hidden = off || !rule; $('datesec').hidden = !rule;
     if (off) return;
     const w = $('when'); w.className = 'when' + (d.feasible ? '' : ' bad');
-    if (!d.known) { w.className = 'when'; w.innerHTML = '<span>Earliest arrival</span><b>Ask the authority</b><p>' + (rule && rule.unsure ? 'The official pages do not agree, so we calculate no date.' : 'The Swiss page names no waiting time for this origin, so we do not calculate one.') + '</p>'; }
+    if (!d.known) { w.className = 'when'; w.innerHTML = '<span>Earliest arrival</span><b>Ask the authority</b><p>The official pages do not agree, so we calculate no date.</p>'; }
     else w.innerHTML = '<span>Earliest arrival if you start today</span><b>' + day(d.earliest) + '</b><p>' + (d.arrival === null ? 'Choose a planned arrival date to see your deadlines.' : d.feasible ? 'Your planned date, ' + day(d.arrival) + ', works on paper. Vet and booking times come on top.' : 'Your planned date, ' + day(d.arrival) + ', is too early for the rules.') + '</p>';
     const c = P.costs(i, today, cur, own(i.pair));
     bars(c, i, cur);

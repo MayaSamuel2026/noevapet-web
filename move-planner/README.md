@@ -19,9 +19,9 @@ Before launch
 - Air Canada's restriction table does not name the UK. Ask the airline to confirm UK departures all the same.
 - Australia: recheck both approved-country lists, because an origin missing from them is refused. Norfolk Island and Cocos Islands to Australia are not covered.
 - New Zealand: prices of the three approved quarantine facilities.
-- Sri Lanka: get the permit, test and quarantine rules from the DAPH in writing. Its own page and the Australian and British government notes disagree.
+- Sri Lanka: read the DAPH health requirements for dogs and cats in force since 1 January 2026 (https://daph.gov.lk/files/uploads/pdf_document/0-1767258605.pdf and 0-1767258721.pdf). The site did not answer. Until then: main steps, no dates.
 - SWISS and Lufthansa do not define their price zones on the pages read; Canada as "long-haul" is our reading.
-- Switzerland from high-risk countries: get the waiting time from the FSVO (its page gives none; a 2012 customs leaflet says 30 days, then 3 months after the sample). USA: recheck the screwworm list, and Mexico in particular.
+- Switzerland from high-risk countries: 30 days, then 3 months after the sample, from the ordinance as of 16 September 2024 and the federal application page. A newer version of the ordinance is listed for November 2026; read it on Fedlex. USA: recheck the screwworm list, and Mexico in particular.
 - Fetchapet's UK to Canada prices are from a page last changed in May 2024.
 - Fonts are stored in `fonts/` (SIL Open Font License).
 - `legal.html` and `privacy.html` are written. Update both before partners, analytics or a sending form are added.
