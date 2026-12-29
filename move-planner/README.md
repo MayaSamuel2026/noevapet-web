@@ -1,7 +1,7 @@
 # NoevaPet move planner
 
 Answers one question for people moving abroad with a dog or cat: what will it really cost, and can I do it myself?
-Static page, no build step, no server, nothing stored or sent. Private draft: not deployed, `noindex` is set.
+Static page, no build step, no server, nothing stored or sent. Live at https://noevapet.com since 29 December 2026. This folder holds the draft version with the draft bar and `noindex`.
 It is separate from the shop site on `production` / `production-de` and does not use NOEVA CORE.
 
 - `data.js`: prices, rules' sources and exchange rates. Change a value only after reading its source, and update `read`.
@@ -14,7 +14,7 @@ It is separate from the shop site on `production` / `production-de` and does not
 
 Rules: never guess a price or count a missing one as zero. Rules come from authorities only. Moves outside an ordinary pet move show no cost and no dates. Do not imply that a mover is a partner before one has agreed.
 
-Before launch
+Still open
 - Read every source on the live page. The draft used stored page copies, some without a date. On 29 December 2026 the undated and older pages were read a second time.
 - Air Canada's restriction table does not name the UK. Ask the airline to confirm UK departures all the same.
 - Australia: recheck both approved-country lists, because an origin missing from them is refused. Norfolk Island and Cocos Islands to Australia are not covered.
@@ -26,9 +26,9 @@ Before launch
 - Fonts are stored in `fonts/` (SIL Open Font License).
 - `legal.html` and `privacy.html` are written. Update both before partners, analytics or a sending form are added.
 - `./release.sh <folder>` builds the public version. It uploads nothing.
-
-Publishing to noevapet.com (address and go-ahead are Frederick's decisions; checked read-only on 29 December 2026)
-- noevapet.com holds the older German site behind Coming Soon. All file names and sizes in the site folder and `assets` match the `production` branch, which Hostinger deploys there on every push. noevapet.de is deployed the same way from `production-de` and has the same content.
-- First switch off that automatic deployment for noevapet.com, or the next push to `production` overwrites the planner. Then deploy the release folder. Leave noevapet.de and both branches alone.
-- To go back, deploy the `production` branch to noevapet.com again. Hostinger also keeps daily backups of the account.
 - Quote requests are copied by the visitor. Sending them to movers needs a partner, consent and a privacy review.
+
+Updating the live site
+- `./release.sh <folder>` builds the public version. Pack its contents as a .tar.gz, upload that to the site folder and run the Hostinger static archive deploy for noevapet.com. It replaces everything there and removes the archive. Clear the site cache afterwards.
+- noevapet.com is no longer deployed from the `production` branch; that automatic deployment was removed on 29 December 2026 so that a push cannot overwrite the planner. noevapet.de still deploys from `production-de`.
+- To bring back the older German site on noevapet.com, deploy the `production` branch there again. Hostinger also keeps backups of the account.
