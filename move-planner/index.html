@@ -5,106 +5,43 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NoevaPet: what will moving my pet cost, and can I do it myself?</title>
 <meta name="description" content="Moving abroad with a dog or cat? See the official entry rules, your dates and published prices, and compare doing it yourself with using a pet mover.">
-<meta name="claude:search" content="A planner for people moving abroad with a dog or cat. Choose any two countries, describe the pet and see whether you can do the move yourself, what it costs compared with a pet mover, the dates to meet and the official rules with sources. Teal and coral, with a photo of a dog and a cat. Also a pet relocation cost calculator.">
+<meta name="claude:search" content="A planner for people moving abroad with a dog or cat. Choose any two countries, describe the pet and see whether you can do the move yourself, what it costs compared with a pet mover, the dates to meet and the official rules with sources. Guides by country, and pages to save pets and tick off journey steps in the browser. Teal and coral, with a photo of a dog and a cat. Also a pet relocation cost calculator.">
 <meta name="robots" content="noindex,nofollow">
-<style>
-@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
-@font-face{font-family:Newsreader;src:url(fonts/newsreader.woff2) format('woff2');font-weight:200 800;font-display:swap}
-:root{--teal:#123f42;--mid:#2f7d74;--pale:#dcebe7;--coral:#e0764f;--ink:#1c2f32;--soft:#4c5f63;--line:#cfdcd9;--serif:Newsreader,Georgia,serif}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:20px}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Figtree,"Segoe UI",Arial,sans-serif;overflow-x:clip;color-scheme:light}
-.wrap{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
-img{display:block;max-width:100%}
-a{color:var(--mid);text-underline-offset:3px}
-h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.08;margin:0;text-wrap:balance;color:var(--teal)}
-h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(28px,3.2vw,38px)}h3{font-size:22px}
-p{margin:0;max-width:68ch}
-.draft{background:#a8431f;color:#fff;font-size:14px;padding:8px 0}
-header .wrap{padding-block:14px}header img{height:52px;width:auto}
-.hero{background:var(--pale)}
-.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:4vw;align-items:center;padding-right:0;max-width:none;padding-left:max(5vw,16px,calc((100vw - 1240px)/2 + 5vw))}
-.hero div div{padding-block:clamp(24px,4vw,56px)}.hero p{margin-top:16px;font-size:18px;color:var(--soft)}
-.hero img{width:100%;height:100%;max-height:430px;object-fit:cover;object-position:60% 40%;align-self:stretch}
-.tool{background:var(--teal);color:#fff;padding-block:32px}
-.tool h2{color:#fff;margin-bottom:18px}
-.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 20px}
-label.x{display:grid;gap:6px;font-weight:600;font-size:15px;align-content:start}
-select,input,textarea,button{font:inherit;font-size:16px}
-select,input:not([type=checkbox]){width:100%;min-height:46px;border:1px solid #9db7b4;border-radius:8px;background:#fff;color:var(--ink);padding:0 12px}
-.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 20px;margin-top:20px;border:0;padding:0}
-.checks legend{font-weight:600;font-size:15px;padding:0 0 4px}
-.checks label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
-input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--coral)}
-:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-input[aria-invalid=true]{border:2px solid #a8431f}
-[hidden]{display:none!important}
-section{padding-block:clamp(32px,4.5vw,60px)}
-.answer{display:grid;grid-template-columns:1.3fr 1fr;gap:4vw;align-items:start}
-.answer p{margin-top:12px;font-size:18px}
-.answer .cover{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--mid)}.answer .cover.open{color:#a8431f}
-.when{background:var(--pale);border-radius:12px;padding:20px 22px}.when b{display:block;font:500 28px/1.15 var(--serif);color:var(--teal);margin:2px 0 6px}
-.when p{font-size:15px;margin:0}
-.when.bad{background:#fbe3da}.when.bad b{color:#8e3414}
-.tint{background:var(--pale)}
-.head{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end;margin-bottom:22px}
-.head label{width:190px}
-.bars{display:grid;gap:18px;margin-bottom:12px}
-.bar h3{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
-.bar h3 span{font-variant-numeric:tabular-nums}
-.track{height:30px;background:#fff;border-radius:6px;margin:8px 0 6px;position:relative;overflow:hidden}
-.track i{position:absolute;inset-block:0;min-width:6px;border-radius:6px;background:var(--mid)}.track i.pro{background:var(--coral)}
-.track i.open{background:linear-gradient(90deg,var(--mid),transparent)}
-.small{font-size:14px;color:var(--soft)}
-.items{margin-top:28px;background:#fff;border-radius:12px;padding:6px 22px 14px}
-.items h3{padding:20px 0 6px}
-.item{display:grid;grid-template-columns:minmax(0,1fr) 170px 130px;gap:6px 20px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
-.item strong{display:block}.item .amt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding-top:2px}
-.item .none{color:#a8431f}.item input{min-height:44px}
-.steps{list-style:none;margin:24px 0 0;padding:0}
-.steps li{display:grid;grid-template-columns:210px minmax(0,1fr);gap:4px 28px;padding:18px 0;border-top:1px solid var(--line)}
-.steps .d{font-weight:700;color:var(--mid)}.steps .done{color:var(--soft)}
-.steps p{margin-top:4px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:4vw}
-textarea{width:100%;min-height:330px;border:1px solid #9db7b4;border-radius:8px;padding:14px;line-height:1.5;color:var(--ink);background:#fff;resize:vertical}
-button{min-height:46px;border:0;border-radius:8px;background:var(--teal);color:#fff;font-weight:700;padding:0 22px;cursor:pointer;margin-top:12px}
-.movers{list-style:none;padding:0;margin:16px 0}.movers li{padding:14px 0;border-top:1px solid var(--line)}.movers a{font-weight:700}
-.src{columns:2 340px;column-gap:40px;padding:0;margin:18px 0 0;list-style:none}.src a{overflow-wrap:anywhere}.src li{break-inside:avoid;padding:6px 0;font-size:15px}
-footer{background:var(--teal);color:#dcebe7;padding-block:28px}footer p+p{margin-top:8px}footer a{color:#fff}
-@media(max-width:760px){.hero .wrap{grid-template-columns:1fr;padding:0;gap:0}.hero div div{padding:26px max(5vw,16px)}.hero img{height:230px}.answer,.two{grid-template-columns:1fr;gap:26px}.item{grid-template-columns:1fr 120px}.item>div:first-child{grid-column:1/-1}.item .amt{text-align:left}.steps li{grid-template-columns:1fr}.items{padding-inline:16px}}
-</style>
+<link rel="canonical" href="https://noevapet.com/">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 <div class="draft"><div class="wrap">Private draft. No pet mover has been contacted or works with NoevaPet yet.</div></div>
-<header><div class="wrap"><img src="img/logo.png" alt="NoevaPet" width="515" height="155"></div></header>
+<header><div class="wrap"><a href="index.html"><img src="img/logo.png" alt="NoevaPet, to the planner" width="515" height="155"></a><nav aria-label="Main"><a href="index.html" aria-current="page">Planner</a><a href="guides.html">Guides</a><a href="my-pets.html">My pets</a><a href="my-journeys.html">My journeys</a></nav></div></header>
 <main>
-<div class="hero"><div class="wrap"><div><h1>What will moving my pet really cost, and can I do it myself?</h1><p>Answer a few questions. Choose any two countries. We show the official rules, your dates and published prices where we have checked them, and say plainly where we have not.</p></div><img src="img/pets.jpg" alt="A golden retriever and a tabby cat looking out of a window"></div></div>
+<div class="hero"><div class="wrap"><div><h1>Move your pet yourself, or pay a mover?</h1><p>Choose any two countries. See the official rules, your dates and what it costs, and where nobody publishes a price.</p></div><img src="img/pets.jpg" alt="A golden retriever and a tabby cat looking out of a window"></div></div>
 
-<div class="tool"><div class="wrap"><h2>Your move</h2>
-<form id="form"><div class="f">
-<label class="x">From<select id="from"></select></label>
-<label class="x">To<select id="to"></select></label>
+<div class="tool"><div class="wrap"><div class="tabs" id="tabs"><button type="button" data-step="1">Your route</button><button type="button" data-step="2">Your pet</button><button type="button" data-step="3">Your trip</button></div>
+<form id="form">
+<fieldset class="step" id="s1"><legend>Your route</legend><div class="f">
+<div class="x combo"><label for="from-t">From</label><input id="from-t" role="combobox" aria-expanded="false" aria-controls="from-l" aria-autocomplete="list" autocomplete="off" spellcheck="false"><ul id="from-l" role="listbox" aria-label="From" hidden></ul><select id="from" hidden></select></div>
+<div class="x combo"><label for="to-t">To</label><input id="to-t" role="combobox" aria-expanded="false" aria-controls="to-l" aria-autocomplete="list" autocomplete="off" spellcheck="false"><ul id="to-l" role="listbox" aria-label="To" hidden></ul><select id="to" hidden></select></div>
 <label class="x">Pet<select id="species"><option value="dog">Dog</option><option value="cat">Cat</option></select></label>
+</div><button class="go">Next: your pet</button></fieldset>
+<fieldset class="step" id="s2" hidden><legend>Your pet</legend><div class="f">
+<label class="x" id="savedbox" hidden>Use a saved pet<select id="saved"></select></label>
 <label class="x">How many<select id="pets"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 <label class="x">Age on arrival<select id="age"><option value="adult">8 months or older</option><option value="m7">7 months</option><option value="m6">6 months</option><option value="m3">3 to 5 months</option><option value="young">Under 3 months</option></select></label>
-<label class="x">Planned arrival<input type="date" id="arrival"></label>
 <label class="x">Microchip<select id="chip"><option value="yes">Fitted before the rabies vaccination</option><option value="no">Not yet, or not sure</option></select></label>
 <label class="x">Rabies vaccination<select id="rabies"><option value="yes">Valid, no gaps since the first</option><option value="no">Not yet, or lapsed</option></select></label>
-<label class="x" data-if="vacc"><span id="rl">Date of the first vaccination</span><input type="date" id="rabiesDate"></label>
+<label class="x" data-if="vacc"><span id="rl">Date of the first vaccination</span><input type="date" id="rabiesDate" aria-describedby="rabiesDate-w"><span class="hint" id="rabiesDate-w"></span></label>
 <label class="x" data-if="pass">Pet passport<select id="passport"><option value="yes">Yes</option><option value="no">No</option></select></label>
+<label class="x" data-if="bloodq">Rabies blood test<select id="blood"><option value="no">Not yet</option><option value="yes">Passed</option></select></label>
+<label class="x" data-if="blood">Date of the blood sample<input type="date" id="bloodDate" aria-describedby="bloodDate-w"><span class="hint" id="bloodDate-w"></span></label>
+</div><div class="checks"><label data-if="dog"><input type="checkbox" id="snub">Short-nosed breed, such as a pug or bulldog</label><label data-if="dog"><input type="checkbox" id="banned">Pit bull type or another restricted breed</label></div><button class="go">Next: your trip</button></fieldset>
+<fieldset class="step" id="s3" hidden><legend>Your trip</legend><div class="f">
+<label class="x">Planned arrival<input type="date" id="arrival" aria-describedby="arrival-w"><span class="hint" id="arrival-w"></span></label>
 <label class="x" data-if="road">Your own journey<select id="drive"><option value="anyway">I am driving there anyway</option><option value="for">I would drive just for the pet</option><option value="no">I cannot drive there</option></select></label>
 <label class="x" data-if="size">Size<select id="size"><option value="cabin">Fits in a carrier under the seat</option><option value="hold" selected>Larger, up to 45 kg with the crate</option><option value="cargo">Over 45 kg with the crate</option></select></label>
-<label class="x" data-if="bloodq">Rabies blood test<select id="blood"><option value="no">Not yet</option><option value="yes">Passed</option></select></label>
-<label class="x" data-if="blood">Date of the blood sample<input type="date" id="bloodDate"></label>
-</div>
-<fieldset class="checks"><legend>Tick anything that applies</legend>
-<label data-if="to-gb"><input type="checkbox" id="apart">I travel more than 5 days before or after my pet</label>
-<label><input type="checkbox" id="ownership">The pet is being sold, adopted or rehomed</label>
-<label data-if="dog"><input type="checkbox" id="snub">Short-nosed breed, such as a pug or bulldog</label>
-<label data-if="dog"><input type="checkbox" id="banned">Pit bull type or another restricted breed</label>
-</fieldset></form></div></div>
+</div><div class="checks"><label data-if="to-gb"><input type="checkbox" id="apart">I travel more than 5 days before or after my pet</label><label><input type="checkbox" id="ownership">The pet is being sold, adopted or rehomed</label></div><button class="go">See my plan</button></fieldset>
+</form></div></div>
 
-<section><div class="wrap answer" aria-live="polite"><div><p id="cover" class="cover"></p><h2 id="vt"></h2><p id="vx"></p><div id="vb"></div></div><div class="when" id="when"></div></div></section>
+<section id="result"><div class="wrap answer" aria-live="polite"><div><p id="cover" class="cover"></p><h2 id="vt"></h2><p id="vx"></p><div id="vb"></div><p id="assumed" class="assumed"></p><div class="acts" id="savebox"><button type="button" id="save">Save to My journeys</button><p id="saved-msg" role="status"></p></div></div><div class="when" id="when"></div></div></section>
 
 <div id="plan">
 <section class="tint"><div class="wrap"><div class="head"><h2>What it costs</h2><label class="x">Show prices in<select id="cur"><option value="EUR">Euro</option><option value="GBP">British pounds</option><option value="CAD">Canadian dollars</option><option value="USD">US dollars</option><option value="CHF">Swiss francs</option><option value="AUD">Australian dollars</option><option value="NZD">New Zealand dollars</option></select></label></div>
@@ -113,9 +50,11 @@ footer{background:var(--teal);color:#dcebe7;padding-block:28px}footer p+p{margin
 <section class="tint"><div class="wrap two"><div><h2>Ask for a quote</h2><p style="margin:12px 0 16px">Send every mover the same brief, so the prices can be compared. Copy it into an email or a mover’s own form. NoevaPet sends nothing.</p><textarea id="brief" aria-label="Quote request text" readonly></textarea><button type="button" id="copy">Copy the brief</button> <span id="said" role="status"></span></div>
 <div><h2 id="mh">Movers we found</h2><p id="mt" style="margin-top:12px"></p><ul class="movers" id="movers"></ul><p class="small">Before you pay anyone, check the company in the <a href="https://www.ipata.org/find-ipata-pet-shippers">directory of the pet shippers’ association IPATA</a> and ask for its transport licence and insurance.</p></div></div></section>
 </div>
-<section><div class="wrap"><h2>What we have checked so far</h2><div class="two" style="margin-top:14px"><div><h3>Rules, dates and prices</h3><p>Germany to Great Britain, the United Kingdom to Canada, and Sri Lanka to Great Britain.</p><h3 style="margin-top:20px">Some prices</h3><p>Switzerland to and from Great Britain, Germany, the rest of the EU and Canada. Canada to and from the EU, and mover prices from Canada to the USA, the United Kingdom, Mexico, Australia, New Zealand and seven countries in Asia. We found no published mover price between Switzerland and Canada.</p></div><div><h3>Entry rules from any country</h3><p>Great Britain, Canada, the USA, Switzerland, New Zealand, Australia and all 27 EU countries. In the USA, states can add rules. For Sri Lanka we show the main steps only, because some official pages still give the rules from before 2026.</p></div></div></div></section>
-<section class="tint"><div class="wrap"><h2>Where this comes from</h2><p style="margin-top:12px">Rules come from the authorities. Prices come from the companies’ own pages, or a guide where the note says so. We checked them on 29 December 2026 and show the date of the page copy we read. Rules and prices change, so open the official page before you book.</p><ul class="src" id="src"></ul></div></section>
+<section><div class="wrap"><h2>Guides to read first</h2><ul class="links"><!--guides--><li><a href="pet-move-germany-to-uk.html">Moving to the UK from Germany with a dog or cat</a><p>Can be done in your own car with an EU pet passport. Allow at least 22 days.</p></li><li><a href="pet-move-uk-to-canada.html">Moving to Canada from the UK with a dog or cat</a><p>Light entry rules. The place on the plane is the hard part.</p></li><li><a href="pet-move-sri-lanka-to-uk.html">Moving to the UK from Sri Lanka with a dog or cat</a><p>Allow at least four months: vaccination, blood test, then three months of waiting.</p></li><li><a href="bring-pet-to-switzerland.html">Bringing a dog or cat to Switzerland</a><p>Easy from the EU. From high-risk countries allow at least four months.</p></li><li><a href="bring-pet-to-australia.html">Bringing a dog or cat to Australia</a><p>Allow more than six months, plus 10 or 30 days of quarantine.</p></li><li><a href="bring-dog-to-usa.html">Bringing a dog to the USA</a><p>A free online form from low-risk countries, a blood test and a booked facility from high-risk ones.</p></li><li><a href="rabies-blood-test-countries.html">Which countries ask for a rabies blood test?</a><p>The answer for Great Britain, the EU, Switzerland, Australia, New Zealand, the USA and Canada.</p></li><!--/guides--></ul></div></section>
+<section class="tint"><div class="wrap two"><div><h2>Keep your pet’s dates in one place</h2><p style="margin-top:12px">Save chip, vaccination and test dates under My pets, then tick off each step under My journeys. No account. Everything stays in this browser and is not sent to us.</p><div class="acts"><a class="btn" href="my-pets.html">Add my pet</a></div></div>
+<div><h2>Where this comes from</h2><p style="margin-top:12px">Rules come from the authorities. Prices come from the companies’ own pages, or a guide where the note says so. We checked them on 29 December 2026 and show the date of the page copy we read. Rules and prices change, so open the official page before you book.</p></div></div></section>
+<section><div class="wrap"><details><summary>Which countries we have checked so far</summary><div class="two" style="margin-top:14px"><div><h3>Rules, dates and prices</h3><p>Germany to Great Britain, the United Kingdom to Canada, and Sri Lanka to Great Britain.</p><h3 style="margin-top:20px">Some prices</h3><p>Switzerland to and from Great Britain, Germany, the rest of the EU and Canada. Canada to and from the EU, and mover prices from Canada to the USA, the United Kingdom, Mexico, Australia, New Zealand and seven countries in Asia. We found no published mover price between Switzerland and Canada.</p></div><div><h3>Entry rules from any country</h3><p>Great Britain, Canada, the USA, Switzerland, New Zealand, Australia and all 27 EU countries. In the USA, states can add rules. For Sri Lanka we show the main steps only, because some official pages still give the rules from before 2026.</p></div></div></details><details style="margin-top:10px"><summary><span id="srcn"></span></summary><ul class="src" id="src"></ul></details></div></section>
 </main>
 <footer><div class="wrap"><p>NoevaPet helps you plan. It does not transport animals, issue papers or guarantee entry. The authority, your vet and the carrier decide.</p><p>Not covered yet: Northern Ireland, the Channel Islands, the Isle of Man, ferrets, assistance dogs, more than five pets, and pets that recently lived in a third country. National breed rules and transit countries are not checked either.</p><p><a href="legal.html">Legal notice</a> &nbsp; <a href="privacy.html">Privacy</a></p></div></footer>
-<script src="data.js"></script><script src="plan.js"></script><script src="app.js"></script>
+<script src="data.js"></script><script src="plan.js"></script><script src="store.js"></script><script src="app.js"></script>
 </body></html>

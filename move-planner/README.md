@@ -1,7 +1,7 @@
 # NoevaPet move planner
 
 Answers one question for people moving abroad with a dog or cat: what will it really cost, and can I do it myself?
-Static page, no build step, no server, nothing stored or sent. Live at https://noevapet.com since 29 December 2026. This folder holds the draft version with the draft bar and `noindex`.
+Static pages, no server. Nothing is sent; pets and journeys are stored only in the visitor's browser when they press Save. Live at https://noevapet.com since 29 December 2026. This folder holds the draft version with the draft bar and `noindex`.
 It is separate from the shop site on `production` / `production-de` and does not use NOEVA CORE.
 
 - `data.js`: prices, rules' sources and exchange rates. Change a value only after reading its source, and update `read`.
@@ -10,7 +10,10 @@ It is separate from the shop site on `production` / `production-de` and does not
   Checked destinations: Great Britain, the 27 EU countries, Switzerland, Canada, the USA, Australia, New Zealand. Sri Lanka is `unsure`: main steps, no dates.
   Origins missing from Australia's or New Zealand's list are `refused`. `prices` routes have some transport prices (`flight` and `moverPrice` in `data.js`). `full` routes also have prices and dates: DE-GB, GB-CA, LK-GB.
   Every other destination is shown as not yet checked, with no rules, dates or prices. Add an `authorities` link only after opening the page.
-- Tests: `node --test test/plan.test.cjs`
+- `guides.cjs` writes `guides.html`, the guide pages and the guide list in `index.html` from `plan.js` and `data.js`. Run `node guides.cjs` after every change to those files, the header or the draft bar; a test fails if you forget. Never edit the generated pages. Add a guide only for rules that were read at the source.
+- `store.js`: saved pets and journeys (storage key `noevapet`), import checks, calendar file. `my.js`: the My pets and My journeys pages. Keep the field names, or convert old data: visitors' saved entries must still load. Ticks are stored by step title, so renaming a step in `plan.js` clears its tick.
+- Accounts, document uploads, further languages, a partner directory and paid services are left for later on purpose.
+- Tests: `node --test test/*.cjs`
 
 Rules: never guess a price or count a missing one as zero. Rules come from authorities only. Moves outside an ordinary pet move show no cost and no dates. Do not imply that a mover is a partner before one has agreed.
 

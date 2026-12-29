@@ -62,22 +62,32 @@
     return f;
   }
 
+  // Form values, by field id, as the facts the rules use.
+  function answers(v) {
+    const dog = v.species === 'dog';
+    return { from: v.from, to: v.to, pair: v.from + '-' + v.to, route: routeOf(v.from, v.to), species: v.species, pets: +v.pets, age: v.age, arrival: v.arrival, chip: v.chip === 'yes', rabies: v.rabies === 'yes', rabiesDate: v.rabiesDate,
+      passport: v.passport === 'yes', driving: v.drive === 'anyway', canDrive: v.drive !== 'no', size: v.size, blood: v.blood === 'yes', bloodDate: v.bloodDate,
+      apart: !!v.apart, ownership: !!v.ownership, snub: dog && !!v.snub, banned: dog && !!v.banned };
+  }
+
   // Dates exist only where the authority states the waiting times.
   function dates(input, today) {
     const f = facts(input, today), r = f.rule, vacc = f.rabiesOk ? f.rabiesDate : today;
     const arrival = parse(f.arrival) === null ? null : f.arrival;
+    // A saved journey keeps the day it was made, so notice periods do not start again every day. Overdue steps are flagged on their own.
+    const start = parse(input.start) !== null && input.start < today ? input.start : today;
     if (!r || r.refused || r.unsure) return { known: false, earliest: null, arrival, feasible: false };
     let earliest = today;
     if (['gb', 'eu', 'ch'].includes(r.set)) earliest = later(earliest, addDays(vacc, 22));
     if (south(r)) {
       // Both authorities ask for the permit about 8 weeks ahead.
-      if (r.group > 1) earliest = addDays(today, 56);
-      if (r.group === 2) earliest = later(earliest, r.set === 'au' ? addDays(today, 180) : addMonths(today, 6));
+      if (r.group > 1) earliest = addDays(start, 56);
+      if (r.group === 2) earliest = later(earliest, r.set === 'au' ? addDays(start, 180) : addMonths(start, 6));
       if (r.group === 3 && r.set === 'au') earliest = later(earliest, addDays(f.bloodOk ? f.bloodDate : later(today, addDays(vacc, 21)), 180));
       if (r.group === 3 && r.set === 'nz') earliest = later(earliest, later(addMonths(vacc, 6), addMonths(f.bloodOk ? f.bloodDate : today, 6)));
     } else if (r.blood) earliest = later(earliest, (r.set === 'us' ? d => addDays(d, 28) : afterSample)(f.bloodOk ? f.bloodDate : later(today, addDays(vacc, 30))));
-    if (r.set === 'ch' && r.blood) earliest = later(earliest, addDays(today, 21)); // notice for the permit
-    if (r.worm && f.species === 'dog') earliest = later(earliest, addDays(today, 1));
+    if (r.set === 'ch' && r.blood) earliest = later(earliest, addDays(start, 21)); // notice for the permit
+    if (r.worm && f.species === 'dog') earliest = later(earliest, addDays(start, 1));
     return { known: true, earliest, arrival, feasible: arrival !== null && arrival >= earliest };
   }
 
@@ -120,7 +130,7 @@
       if (f.size === 'cargo' || (f.size === 'hold' && f.snub && dog)) return { level: 'part', title: 'Partly, but you need air cargo', text: 'Air Canada’s hold does not take ' + (f.size === 'cargo' ? 'pets over 45 kg including the crate' : 'short-nosed dogs') + '. Compare a cargo quote with a mover.' };
       return { level: 'yes', title: 'Often yes, if you fly together', text: 'Canada’s rules are light for vaccinated pets from the UK. The airline is the hard part: it must confirm a place for your ' + f.species + ' on your flight.' };
     }
-    return { level: 'part', title: 'Only part of it', text: 'You can manage the vet steps yourself. Pets must enter as air cargo at Heathrow and you must appoint a UK customs agent, so most owners will want a mover for the flight.' };
+    return { level: 'part', title: 'You can do part of it yourself', text: 'You can manage the vet steps yourself. Pets must enter as air cargo at Heathrow and you must appoint a UK customs agent, so most owners will want a mover for the flight.' };
   }
 
   function steps(input, today) {
@@ -180,7 +190,7 @@
     return known ? byDate(out, a) : out;
   }
 
-  const byDate = (out, a) => out.map((s, i) => Object.assign(s, { i })).sort((x, y) => (x.from || x.to || a).localeCompare(y.from || y.to || a) || x.i - y.i);
+  const byDate = (out, a) => out.map((s, i) => Object.assign(s, { i })).sort((x, y) => (x.title === 'Rabies blood test' ? x.to : x.from || x.to || a).localeCompare(y.title === 'Rabies blood test' ? y.to : y.from || y.to || a) || x.i - y.i);
 
   function southSteps(f, today, a) {
     const r = f.rule, dog = f.species === 'dog', au = r.set === 'au', src = !au ? 'nzIhs' : r.group === 2 ? (dog ? 'au2Dog' : 'au2Cat') : 'au3', out = [];
@@ -261,5 +271,5 @@
     return { rows, both: sum('both'), diy: sum('diy'), pro: sum('pro') };
   }
 
-  return { monthsBefore, ruleFor, routeOf, coverage, facts, dates, blockers, verdict, steps, costs, convert, addDays, addMonths, latestSample };
+  return { answers, parse, monthsBefore, ruleFor, routeOf, coverage, facts, dates, blockers, verdict, steps, costs, convert, addDays, addMonths, latestSample };
 });

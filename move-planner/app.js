@@ -1,22 +1,14 @@
 {
   const D = window.MOVE_DATA, P = window.MovePlan, $ = id => document.getElementById(id);
-  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-  const day = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const names = new Intl.DisplayNames(['en'], { type: 'region' });
-  const nameOf = c => c === 'GB' ? 'United Kingdom' : names.of(c);
-  const options = D.countries.map(c => [c, nameOf(c)]).sort((a, b) => a[1].localeCompare(b[1])).map(c => '<option value="' + c[0] + '">' + esc(c[1]) + '</option>').join('');
-  $('from').innerHTML = $('to').innerHTML = options; $('from').value = 'DE'; $('to').value = 'GB';
-  const fields = [...document.querySelectorAll('#form input,#form select'), $('cur')];
+  const S = window.PetStore, { esc, day, nameOf } = S, today = S.today();
+  const sorted = D.countries.map(c => [c, nameOf(c)]).sort((a, b) => a[1].localeCompare(b[1]));
+  $('from').innerHTML = $('to').innerHTML = sorted.map(c => '<option value="' + c[0] + '">' + esc(c[1]) + '</option>').join(''); $('from').value = 'DE'; $('to').value = 'GB';
+  const fields = [...document.querySelectorAll('#form input:not([role]),#form select:not(#saved)'), $('cur')];
   const val = e => e.type === 'checkbox' ? e.checked : e.value;
   let quotes = {}, lastPair = 'DE-GB'; // own quotes, kept per pair: { 'DE-GB': { id: text } }
-
-  const read = () => {
-    const g = id => val($(id)), dog = g('species') === 'dog';
-    return { from: g('from'), to: g('to'), pair: g('from') + '-' + g('to'), route: P.routeOf(g('from'), g('to')), species: g('species'), pets: +g('pets'), age: g('age'), arrival: g('arrival'), chip: g('chip') === 'yes', rabies: g('rabies') === 'yes', rabiesDate: g('rabiesDate'),
-      passport: g('passport') === 'yes', driving: g('drive') === 'anyway', canDrive: g('drive') !== 'no', size: g('size'), blood: g('blood') === 'yes', bloodDate: g('bloodDate'),
-      apart: g('apart'), ownership: g('ownership'), snub: dog && g('snub'), banned: dog && g('banned') };
-  };
+  let step = 1, seen = new Set(), petId = '', journeyId = ''; // steps answered, saved pet in use, journey being changed
+  const form = () => Object.fromEntries(fields.map(e => [e.id, val(e)]));
+  const read = () => P.answers(form());
   const money = (n, c) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(n).replace('$', { CAD: 'CA$', AUD: 'A$', NZD: 'NZ$' }[c] || '$');
   const range = (x, c) => x.max === null ? 'from ' + money(x.min, c) : money(x.min, c) === money(x.max, c) ? money(x.min, c) : money(x.min, c) + ' to ' + money(x.max, c);
   const link = id => '<a href="' + esc(D.sources[id].url) + '">' + esc(D.sources[id].name) + '</a>';
@@ -28,12 +20,12 @@
     const top = Math.max(1, ...[c.diy, c.pro].map(s => s.max === null ? s.min * 2 : s.max));
     const one = (s, name, cls) => {
       const w = n => n / top * 100, end = s.max === null ? 100 : w(s.max);
-      const amount = s.known ? range(s, cur) + (s.missing.length ? ' so far' : '') : 'No published price';
+      const amount = s.known ? (s.missing.length ? '<em class="partial">Partial</em>' : '') + range(s, cur) : 'No published price';
       return '<div class="bar"><h3>' + name + '<span>' + amount + '</span></h3><div class="track">' + (s.known ? '<i class="' + cls + (s.max === null ? ' open' : '') + '" style="left:' + Math.min(99, w(s.min)) + '%;width:' + (end - w(s.min)) + '%"></i>' : '') + '</div>' +
         (s.missing.length ? '<p class="small">Still to ask: ' + esc(s.missing.join(', ')) + '.</p>' : '') + '</div>';
     };
-    $('bars').innerHTML = (noDiy ? '' : one(c.diy, 'Doing it yourself', 'diy')) + one(c.pro, 'Using a pet mover', 'pro') +
-      '<p>' + (c.both.known || c.both.missing.length ? 'Not in these bars: costs you pay either way' + (c.both.known ? ', ' + range(c.both, cur) + (c.both.missing.length ? ' so far' : '') : '') + '. They are listed below.' : 'There are no other costs in our list.') + '</p>';
+    $('bars').innerHTML = (c.both.missing.length || c.diy.missing.length || c.pro.missing.length ? '<p><strong>This is a partial estimate.</strong> Some costs have no published price and are not in the totals. Get those quotes before you compare.</p>' : '') + (noDiy ? '' : one(c.diy, 'Doing it yourself', 'diy')) + one(c.pro, 'Using a pet mover', 'pro') +
+      '<p>' + (c.both.known || c.both.missing.length ? 'Not in these bars: costs you pay either way' + (c.both.known ? ', ' + range(c.both, cur) + (c.both.missing.length ? ' without the missing prices' : '') : '') + '. They are listed below.' : 'There are no other costs in our list.') + '</p>';
   }
 
   function items(c, i, cur) {
@@ -51,6 +43,15 @@
     if (f.rule && f.rule.blood) L.push('Rabies blood test: ' + (f.bloodOk ? 'passed, sample taken ' + day(i.bloodDate) : 'still needed'));
     L.push('', 'Please give one written price and say whether it includes:', '- pickup and delivery', '- crate', '- ' + (D.road(i.from, i.to) ? 'crossing ticket' : 'flight, ferry or road transport, with handling'), '- export and import papers', '- customs clearance' + (i.route === 'lk-gb' ? ' and Heathrow Animal Reception Centre fees' : ''), '- taxes', 'Please also list what is not included, your cancellation terms, and your licence and insurance.');
     $('brief').value = L.join('\n');
+  }
+
+  // Says which answers are still ours, so that nobody takes the example for their own plan.
+  function assumed(i, show) {
+    const pick = k => $(k).selectedOptions[0].textContent.toLowerCase(), out = [];
+    if (!seen.has(2)) out.push(i.pets + ' ' + i.species + (i.pets > 1 ? 's' : '') + ', ' + pick('age') + ', ' + (i.chip ? 'microchipped' : 'no microchip') + (i.rabies && i.chip && i.rabiesDate ? ', first rabies vaccination on ' + day(i.rabiesDate) : ', no valid rabies vaccination') + (show.pass ? i.passport ? ', with a pet passport' : ', no pet passport' : '') + (show.bloodq ? i.blood ? ', blood test passed' : ', no blood test yet' : ''));
+    if (!seen.has(3)) out.push((i.arrival ? 'arrival on ' + day(i.arrival) : 'no arrival date') + (show.road ? ', ' + (i.driving ? 'driving there anyway' : i.canDrive ? 'driving just for the pet' : 'without a car') : ''));
+    $('assumed').hidden = !out.length;
+    $('assumed').innerHTML = out.length ? 'Based on example answers: ' + esc(out.join('; ')) + '. <button type="button" class="plain" id="mine">Enter your own</button>' : '';
   }
 
   function draw(keepInputs) {
@@ -84,8 +85,10 @@
       if (i.snub && i.route !== 'gb-ca') warn.push('Many carriers limit short-nosed breeds, and flying is riskier for them. Ask your vet and the carrier first.');
     }
     $('vb').innerHTML = warn.map(t => '<p>' + esc(t) + '</p>').join('') + (f.cover !== 'open' && f.cover !== 'refused' ? '' : au ? '<p>Start with the official page: <a href="' + esc(au[1]) + '">' + esc(au[0]) + '</a>. ' + esc(au[2]) + '</p>' : '<p>We have no confirmed official page for this country yet. Ask its embassy or its animal health authority for the import rules in writing.</p>');
+    ['rabiesDate', 'bloodDate', 'arrival'].forEach(k => { $(k + '-w').textContent = $(k).value ? 'That is ' + day($(k).value) : ''; });
+    assumed(i, show);
     const off = same || !!stop.length;
-    $('plan').hidden = off; $('when').hidden = off || !rule; $('datesec').hidden = !rule;
+    $('plan').hidden = off; $('savebox').hidden = off; $('when').hidden = off || !rule; $('datesec').hidden = !rule;
     if (off) return;
     const w = $('when'); w.className = 'when' + (d.feasible ? '' : ' bad');
     if (!d.known) { w.className = 'when'; w.innerHTML = '<span>Earliest arrival</span><b>Ask the authority</b><p>The official pages do not agree, so we calculate no date.</p>'; }
@@ -105,22 +108,89 @@
     $('movers').innerHTML = movers.map(m => '<li><a href="' + esc(m[1]) + '">' + esc(m[0]) + '</a><br>' + esc(m[2]) + '</li>').join('');
   }
 
+  $('srcn').textContent = 'All ' + Object.keys(D.sources).length + ' sources, with the date we read them';
   $('src').innerHTML = Object.keys(D.sources).map(k => '<li>' + link(k) + '<br><span class="small">' + (D.sources[k].official ? 'Official. ' : '') + (D.sources[k].updated ? 'Page updated ' + day(D.sources[k].updated) : D.sources[k].read ? 'Page copy from ' + day(D.sources[k].read) : 'Page copy without a date') + '</span></li>').join('');
   $('arrival').value = P.addDays(today, 70); $('rabiesDate').value = P.addDays(today, -240);
 
-  $('form').addEventListener('submit', e => e.preventDefault());
   fields.forEach(e => e.addEventListener('change', () => {
     if (e.id === 'cur') quotes = {}; // figures typed in another currency would be wrong
-    const pair = $('from').value + '-' + $('to').value, k = P.routeOf($('from').value, $('to').value), to = $('to').value;
-    if (pair !== lastPair) { lastPair = pair; const c = k ? D.routes[k].currency : to === 'GB' ? 'GBP' : to === 'CA' ? 'CAD' : ({ US: 'USD', CH: 'CHF', AU: 'AUD', NZ: 'NZD' })[to] || 'EUR'; if ($('cur').value !== c) { $('cur').value = c; quotes = {}; } }
+    if (['species', 'chip', 'rabies', 'rabiesDate', 'blood', 'bloodDate', 'passport', 'snub', 'banned'].includes(e.id) && petId) { petId = ''; $('saved').value = ''; } // no longer what the record says
+    const pair = $('from').value + '-' + $('to').value;
+    if (pair !== lastPair) { lastPair = pair; if ($('cur').value !== currency()) { $('cur').value = currency(); quotes = {}; } }
     draw();
   }));
   $('items').addEventListener('input', e => { const k = e.target.dataset.q; if (!k) return; const r = lastPair; (quotes[r] = quotes[r] || {})[k] = e.target.value; e.target.setAttribute('aria-invalid', !!e.target.value.trim() && number(e.target.value) === undefined); draw(true); });
   $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('brief').value); $('said').textContent = 'Copied.'; } catch (_) { $('brief').select(); $('said').textContent = 'Select the text and copy it.'; } });
 
+  // Country fields: type to search. The hidden select stays the value the planner reads.
+  const alias = { GB: 'uk great britain england scotland wales', US: 'usa america', AE: 'uae emirates dubai abu dhabi', NL: 'holland', CZ: 'czech republic', TR: 'turkey', KR: 'south korea', KP: 'north korea', CI: 'ivory coast', MM: 'burma', SZ: 'swaziland', CD: 'drc', CV: 'cabo verde', MK: 'macedonia', LK: 'ceylon colombo', DE: 'deutschland', CH: 'schweiz suisse', AT: 'oesterreich', ES: 'espana', VA: 'vatican' };
+  const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const combos = ['from', 'to'].map(k => {
+    const box = $(k + '-t'), ul = $(k + '-l'), sel = $(k); let hits = [], at = -1;
+    const show = () => { box.value = nameOf(sel.value); };
+    const close = () => { ul.hidden = true; box.setAttribute('aria-expanded', 'false'); box.removeAttribute('aria-activedescendant'); };
+    const mark = n => { at = n; [...ul.children].forEach((l, i) => l.setAttribute('aria-selected', i === n)); const l = ul.children[n]; if (l && hits.length) { box.setAttribute('aria-activedescendant', l.id); l.scrollIntoView({ block: 'nearest' }); } };
+    const open = q => {
+      const t = plain(q.trim()), rank = c => { const n = plain(c[1]); return n.startsWith(t) && t.length > 2 || (alias[c[0]] || '').split(' ').includes(t) ? 0 : n.startsWith(t) ? 1 : (alias[c[0]] || '').split(' ').some(a => a.startsWith(t)) || (alias[c[0]] || '').startsWith(t) ? 2 : n.includes(t) ? 3 : 4; };
+      hits = t ? sorted.map(c => [rank(c), c]).filter(x => x[0] < 4).sort((a, b) => a[0] - b[0]).map(x => x[1]) : sorted;
+      ul.innerHTML = hits.map((c, i) => '<li role="option" id="' + k + '-o' + i + '" data-c="' + c[0] + '">' + esc(c[1]) + '</li>').join('') || '<li class="none">No country with that name</li>';
+      ul.hidden = false; box.setAttribute('aria-expanded', 'true'); mark(hits.length ? Math.max(0, t ? 0 : hits.findIndex(c => c[0] === sel.value)) : -1);
+    };
+    const take = c => { sel.value = c; show(); close(); sel.dispatchEvent(new Event('change')); };
+    box.addEventListener('focus', () => { box.select(); }); box.addEventListener('click', () => { if (ul.hidden) open(''); });
+    box.addEventListener('input', () => open(box.value));
+    box.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (ul.hidden) open(''); else if (hits.length) mark((at + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length); }
+      else if (e.key === 'Enter' && !ul.hidden) { e.preventDefault(); if (hits[at]) take(hits[at][0]); }
+      else if (e.key === 'Escape') { close(); show(); }
+    });
+    // Leaving the field takes a single or exact match; anything else goes back to the last choice.
+    box.addEventListener('blur', () => { if (!ul.hidden) { const t = plain(box.value.trim()), x = t && hits.find((c, i) => plain(c[1]) === t || hits.length === 1); if (x && x[0] !== sel.value) return take(x[0]); } close(); show(); });
+    ul.addEventListener('mousedown', e => { e.preventDefault(); const l = e.target.closest('[data-c]'); if (l) take(l.dataset.c); });
+    return show;
+  });
+
+  const goTo = (n, focus) => {
+    step = n; if (n > 1) seen.add(n);
+    [1, 2, 3].forEach(k => { $('s' + k).hidden = k !== n; });
+    document.querySelectorAll('#tabs button').forEach(b => +b.dataset.step === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+    if (focus) { const e = [...$('s' + n).querySelectorAll('input,select')].find(x => x.offsetParent); if (e) e.focus({ preventScroll: true }); $('tabs').scrollIntoView({ block: 'nearest' }); }
+    draw();
+  };
+  const put = v => { fields.forEach(e => { if (e.id in v) e.type === 'checkbox' ? e.checked = v[e.id] === true : e.value = v[e.id]; }); combos.forEach(f => f()); lastPair = $('from').value + '-' + $('to').value; };
+  const currency = () => { const f = $('from').value, to = $('to').value, k = P.routeOf(f, to); return k ? D.routes[k].currency : ({ GB: 'GBP', CA: 'CAD', US: 'USD', CH: 'CHF', AU: 'AUD', NZ: 'NZD' })[to] || 'EUR'; };
+  $('tabs').addEventListener('click', e => { const n = +e.target.dataset.step; if (n) goTo(n); });
+  $('form').addEventListener('submit', e => { e.preventDefault(); if (step < 3) goTo(step + 1, true); else $('result').scrollIntoView(); });
+  $('assumed').addEventListener('click', e => { if (e.target.id === 'mine') goTo(seen.has(2) ? 3 : 2, true); });
+
+  // Saved pets and journeys live in this browser only, see store.js.
+  const store = S.load(), petName = p => p.name || 'Unnamed ' + p.species;
+  $('savedbox').hidden = !store.pets.length;
+  $('saved').innerHTML = '<option value="">No, enter it here</option>' + store.pets.map(p => '<option value="' + p.id + '">' + esc(petName(p)) + '</option>').join('');
+  const usePet = id => { const p = store.pets.find(x => x.id === id); petId = p ? id : ''; $('saved').value = petId; if (p) put(Object.assign(S.formOf(p, today, $('arrival').value), { pets: '1' })); };
+  $('saved').addEventListener('change', e => { usePet(e.target.value); draw(); });
+  $('save').addEventListener('click', () => {
+    const d = S.load(), old = d.journeys.find(j => j.id === journeyId), id = old ? old.id : S.newId(), v = form(), moved = old && (old.v.from !== v.from || old.v.to !== v.to);
+    const j = S.cleanJourney({ id, v, q: quotes[lastPair], pets: old && old.pets.length > 1 ? [...new Set([...old.pets, petId].filter(Boolean))].slice(0, 5) : petId ? [petId] : [], done: moved ? {} : old && old.done, own: old && old.own, made: old && !moved && old.v.arrival === v.arrival ? old.made : today });
+    if (old) d.journeys[d.journeys.indexOf(old)] = j; else d.journeys.push(j);
+    if (S.save(d)) { journeyId = id; $('save').textContent = 'Save changes'; $('saved-msg').innerHTML = 'Saved in this browser. <a href="my-journeys.html">Open My journeys</a>'; }
+    else $('saved-msg').textContent = 'This browser does not allow saving, so nothing was kept.';
+  });
+  // Links from guides (#de-gb-dog), saved pets (#pet-id) and journeys (#journey-id).
+  function arrive() {
+    const h = decodeURIComponent(location.hash.slice(1)), m = /^([a-z]{2})-([a-z]{2})(?:-(dog|cat))?$/.exec(h), k = /^(pet|journey)-([a-z0-9]+)$/.exec(h);
+    if (k && k[1] === 'pet' && store.pets.some(p => p.id === k[2])) { usePet(k[2]); seen.add(2); }
+    else if (k && k[1] === 'journey') {
+      const j = store.journeys.find(x => x.id === k[2]); if (!j) return;
+      put(j.v); quotes = { [lastPair]: Object.assign({}, j.q) }; journeyId = j.id; seen = new Set([2, 3]); $('save').textContent = 'Save changes';
+      if (j.pets.length === 1) usePet(j.pets[0]); else if (j.pets.length) $('pets').value = String(j.pets.length);
+    } else if (m && [m[1], m[2]].every(c => D.countries.includes(c.toUpperCase()))) { put({ from: m[1].toUpperCase(), to: m[2].toUpperCase(), species: m[3] || 'dog' }); $('cur').value = currency(); quotes = {}; }
+  }
+  addEventListener('hashchange', () => { arrive(); draw(); });
+
   // Keeps answers when a new draft version loads in an open page.
   const hot = window.claude && window.claude.hot;
-  const start = s => { if (s && s.v) { fields.forEach(e => { if (e.id in s.v) e.type === 'checkbox' ? e.checked = s.v[e.id] : e.value = s.v[e.id]; }); quotes = s.q || {}; lastPair = $('from').value + '-' + $('to').value; } draw(); };
-  draw();
-  if (hot) { hot.snapshot(() => ({ v: Object.fromEntries(fields.map(e => [e.id, val(e)])), q: quotes })); hot.ready ? hot.ready(start) : start(hot.data); }
+  const start = s => { if (s && s.v) { put(s.v); quotes = s.q || {}; seen = new Set(s.seen || []); petId = s.pet || ''; $('saved').value = petId; journeyId = s.journey || ''; goTo(s.step || 1); } else draw(); };
+  combos.forEach(f => f()); arrive(); goTo(1);
+  if (hot) { hot.snapshot(() => ({ v: form(), q: quotes, step, seen: [...seen], pet: petId, journey: journeyId })); hot.ready ? hot.ready(start) : start(hot.data); }
 }
