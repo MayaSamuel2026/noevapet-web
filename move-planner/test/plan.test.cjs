@@ -110,6 +110,7 @@ test('USA: dogs from high-risk countries need 30 plus 28 days, others and cats d
   assert.equal(P.dates(s({ from: 'DE', to: 'US', rabies: false }), T).earliest, T);
   assert.equal(P.dates(s({ from: 'IN', to: 'US', species: 'cat', rabies: false }), T).earliest, T);
   assert.equal(P.verdict(s({ from: 'DE', to: 'US', age: 'm3' }), T).level, 'stop');
+  assert.ok(!P.steps(s({ from: 'IN', to: 'US', species: 'cat' }), T).some(x => /Screwworm/.test(x.title)));
   assert.equal(P.coverage('PR', 'US'), 'open');
   assert.equal(D.usHigh.size, 111);
 });

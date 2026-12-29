@@ -118,8 +118,8 @@
         add(at(-30), at(0), 'Vaccination certificate for the CDC', 'A vet fills in the Certification of Foreign Rabies Vaccination and Microchip and an official government vet endorses it, no more than 30 days before travel.', 'usHigh');
         add(null, at(-3), 'CDC dog form', 'Fill in the free online form for each dog. The airport must match your facility booking.', 'usHigh');
       }
-      add(at(-5), at(0), 'Screwworm check, if your country is affected', 'The US farm department wants an official vet to inspect pets from affected countries within 5 days before they leave. Open its page to see whether yours is on the list. We have not checked each country.', dog ? 'usda' : 'usdaCats');
-      add(null, at(-14), 'Ask your state and airline', 'States and airlines can ask for a health certificate or rabies vaccination. Hawaii and Guam have their own quarantine rules, which this plan does not cover.', 'usCats');
+      if (dog) add(at(-5), at(0), 'Screwworm check, if your country is affected', 'The US farm department wants an official vet to inspect dogs from affected countries within 5 days before they leave. Open its page to see whether yours is on the list. We have not checked each country.', 'usda');
+      add(null, at(-14), 'Ask your state and airline', 'States and airlines can ask for a health certificate or rabies vaccination. Hawaii and Guam have their own quarantine rules, which this plan does not cover.', dog ? 'usCats' : 'usdaCats');
     }
     if (f.route === 'gb-ca') add(at(-3), at(0), 'Vet check before the flight', 'The UK export certificate asks for an examination within 72 hours of departure.', 'ehc');
     if (f.cover === 'rules' && ca) add(null, at(-14), 'Rabies certificate and export papers', 'A vet’s certificate in English or French must identify the pet and show that its rabies vaccination is valid. The country you leave may ask for its own export papers.', 'cfia');

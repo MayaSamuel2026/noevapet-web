@@ -23,7 +23,7 @@
     usList: { name: 'CDC: high-risk countries for dog rabies', url: 'https://www.cdc.gov/importation/dogs/high-risk-countries.html', read: '2026-12-28', official: true },
     usCats: { name: 'CDC: bringing an animal into the US', url: 'https://www.cdc.gov/importation/bringing-an-animal-into-the-us/', read: null, official: true },
     usda: { name: 'USDA: bringing a pet dog into the US', url: 'https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs', read: null, official: true },
-    usdaCats: { name: 'USDA: bringing a pet cat into the US', url: 'https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/cats', read: null, official: true },
+    usdaCats: { name: 'USDA: bringing a pet cat into the US', url: 'https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/cats', read: '2026-10-20', official: true },
     tor: { name: 'GOV.UK: transfer of residence', url: 'https://www.gov.uk/guidance/transfer-of-residence-to-great-britain', read: '2026-12-29', official: true },
     harc: { name: 'City of London: Heathrow Animal Reception Centre', url: 'https://www.cityoflondon.gov.uk/services/animal-health-welfare/heathrow-animal-reception-centre/importing-your-dog-cat-or-ferret', read: '2026-12-29', official: true },
     got: { name: 'German vet fee schedule (GOT)', url: 'https://www.gesetze-im-internet.de/got_2022/BJNR140100022.html', read: '2026-12-29', official: true },
