@@ -263,7 +263,7 @@
     if (f.cover === 'same' || blockers(f).length) return null;
     const rows = (f.route ? data.routes[f.route].items : data.general).filter(i => !i.when || i.when(f)).map(i => {
       const p = typeof i.price === 'function' ? i.price(f) : i.price;
-      const row = { id: i.id, part: i.part, label: typeof i.label === 'function' ? i.label(f) : i.label, note: typeof i.note === 'function' ? i.note(f) : i.note, sources: [i.source, i.source2].map(x => typeof x === 'function' ? x(f) : x).filter(Boolean), min: null, max: null, kind: 'missing' };
+      const row = { id: i.id, part: i.part, label: typeof i.label === 'function' ? i.label(f) : i.label, note: typeof i.note === 'function' ? i.note(f) : i.note, sources: [i.source, i.source2].map(x => typeof x === 'function' ? x(f) : x).filter(Boolean), min: null, max: null, kind: 'missing', depends: !!(typeof i.depends === 'function' ? i.depends(f) : i.depends) };
       const own = q[i.id];
       if (typeof own === 'number' && isFinite(own) && own >= 0) return Object.assign(row, { min: own, max: own, kind: 'own' });
       if (!p) return row;
@@ -279,8 +279,10 @@
     };
     const both = sum('both'), diy = sum('diy'), pro = sum('pro');
     // What a person pays in all: the shared costs belong to both options.
+    // need: required, but without a price. may: does not arise on every move. own: prices the visitor typed in.
+    const open = (part, depends) => rows.filter(r => r.kind === 'missing' && r.depends === depends && (r.part === 'both' || r.part === part)).map(r => r.label), own = part => rows.filter(r => r.kind === 'own' && (r.part === 'both' || r.part === part)).length;
     const total = x => ({ min: both.min + x.min, max: both.max === null || x.max === null ? null : both.max + x.max, known: x.known, missing: both.missing.concat(x.missing), key: (rows.find(r => r.kind === 'missing' && KEY.includes(r.id) && x.parts.includes(r.id)) || {}).label || null });
-    return { rows, both, diy, pro, total: { diy: total(Object.assign(diy, { parts: ['transport', 'cargo'] })), pro: total(Object.assign(pro, { parts: ['mover'] })) } };
+    return { rows, both, diy, pro, total: { diy: Object.assign(total(Object.assign(diy, { parts: ['transport', 'cargo'] })), { need: open('diy', false), may: open('diy', true), own: own('diy') }), pro: Object.assign(total(Object.assign(pro, { parts: ['mover'] })), { need: open('pro', false), may: open('pro', true), own: own('pro') }) } };
   }
 
   return { answers, parse, monthsBefore, ruleFor, routeOf, coverage, facts, dates, blockers, verdict, steps, costs, convert, addDays, addMonths, latestSample };

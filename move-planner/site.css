@@ -137,3 +137,5 @@ button:disabled{opacity:.5;cursor:not-allowed}.acts .plain{margin-top:12px}.use{
 .offer-list{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px;max-width:50ch;color:#fff}.offer-list li{position:relative;padding-left:32px}.offer-list li::before{content:"";position:absolute;left:3px;top:4px;width:7px;height:13px;border:solid #e88a63;border-width:0 3px 3px 0;transform:rotate(45deg)}
 @media(max-width:560px){.offer-list{display:none}}
 @media(min-width:901px){.top img{height:0;min-height:100%;max-height:none}}
+/* How complete a total is */
+.opt .known{font-weight:600;margin-top:16px}.opt .known+.tot{margin-top:2px}.opt .partial{color:#8e3414;font-weight:600}.gaps p+p{margin-top:8px}.plus{display:block;font-size:14px;font-weight:400;color:var(--soft);white-space:normal}.sum p:empty,#cur-msg:empty{display:none}

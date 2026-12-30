@@ -196,3 +196,29 @@ test('a pet that lived in another country gets no dates, on any route', () => {
   assert.equal(P.answers({ from: 'DE', to: 'GB', species: 'dog', thirdCountry: true }).lived, true);
 });
 test('a date that does not exist is no date', () => { assert.equal(P.parse('2027-02-30'), null); assert.ok(P.parse('2028-02-29')); });
+
+test('totals say which required costs have no price, and which only may apply', () => {
+  const c = P.costs(s({ chip: false, rabies: false, passport: false }), T, 'EUR').total;
+  assert.deepEqual([c.diy.need, c.diy.may, c.pro.need, c.pro.may], [['The vaccine and the chip themselves'], ['Tolls and overnight stays'], ['The vaccine and the chip themselves'], []]);
+  const all = P.costs(s({ chip: false, rabies: false, passport: false }), T, 'EUR', { materials: 60 }).total; // a typed price closes the gap and counts in both
+  assert.deepEqual([all.pro.need.length, all.pro.own, all.diy.own, Math.round(all.pro.min - c.pro.min)], [0, 1, 1, 60]);
+  for (const from of D.countries) for (const to of D.countries) { const x = P.costs(s({ from, to, chip: false, rabies: false }), T, 'EUR'); if (x) for (const k of ['diy', 'pro']) assert.deepEqual(x.total[k].need.concat(x.total[k].may).sort(), x.total[k].missing.slice().sort(), from + to); }
+});
+test('from Germany the vaccine and the chip are named on every route, not only to Great Britain', () => {
+  const name = o => (P.costs(s(Object.assign({ from: 'DE', to: 'CH' }, o)), T, 'EUR').rows.find(r => r.id === 'materials') || {}).label;
+  assert.equal(name({ chip: false, rabies: false }), 'The vaccine and the chip themselves'); assert.equal(name({ rabies: false }), 'The vaccine itself'); assert.equal(name({}), undefined);
+  assert.equal(name({ to: 'US', chip: false, rabies: false }), 'The chip itself'); // the CDC asks for no vaccination from Germany
+});
+test('complex moves: rules combine as the authorities state them', () => {
+  const st = o => P.steps(s(Object.assign({ rabies: false, passport: false, arrival: '2027-12-01' }, o)), T).map(x => x.title), has = (o, t) => st(o).some(x => x.startsWith(t));
+  // High-risk origin to a country that also asks for tapeworm treatment: all four together, for dogs only.
+  for (const t of ['Microchip', 'Rabies blood test', 'EU animal health certificate', 'Tapeworm']) assert.ok(has({ from: 'LK', to: 'IE' }, t), t);
+  assert.ok(!has({ from: 'LK', to: 'IE', species: 'cat' }, 'Tapeworm'));
+  // Origin-specific certificates for Great Britain.
+  assert.ok(has({ from: 'AU', to: 'GB', species: 'cat' }, 'Hendra') && !has({ from: 'AU', to: 'GB' }, 'Hendra')); assert.ok(has({ from: 'MY', to: 'GB' }, 'Nipah') && has({ from: 'MY', to: 'GB', species: 'cat' }, 'Nipah'));
+  // The same origin can need a blood test for one destination and not for the next.
+  assert.deepEqual([['MY', 'GB'], ['MY', 'DE'], ['BY', 'GB'], ['BY', 'DE'], ['LK', 'US'], ['LK', 'CA']].map(([a, b]) => P.ruleFor(a, b, 'dog').blood), [false, false, false, true, true, false]);
+  // Too young for the wait, travelling apart, short-nosed in the hold.
+  assert.equal(P.costs(s({ from: 'GB', to: 'NZ', age: 'm7' }), T, 'EUR'), null); assert.ok(P.blockers(s({ from: 'LK', to: 'DE', apart: true })).length && !P.blockers(s({ from: 'GB', to: 'US', apart: true })).length);
+  assert.ok(P.costs(s({ from: 'US', to: 'DE', snub: true }), T, 'EUR').total.diy.key);
+});

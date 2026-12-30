@@ -32,7 +32,9 @@
     ['snub', 'banned', 'apart', 'ownership', 'petConfirmed', 'tripConfirmed', 'thirdCountry'].forEach(k => { v[k] = s[k] === true; });
     for (const k of ['pickup', 'delivery', 'transit', 'breed', 'weight', 'crate', 'preference', 'flexibility']) v[k] = text(s[k], k === 'transit' ? 160 : 100);
     const pairs = (o, ok) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(e => ok(e[1])).slice(0, 200).map(e => [e[0].slice(0, 120), typeof e[1] === 'string' ? e[1].slice(0, 20) : true]));
-    return { id: id(j.id), v, q: pairs(j.q, x => typeof x === 'string'), pets: (Array.isArray(j.pets) ? j.pets : []).filter(x => typeof x === 'string').slice(0, 5), done: pairs(j.done, x => x === true),
+    // Offers came later: journeys saved before have none.
+    const offers = list(j.offers).slice(0, 3).map(o => ({ name: text(o.name, 70), price: text(o.price, 20), scope: pick(o.scope, ['', 'Door to door', 'Transport only', 'other']), all: o.all === true })).filter(o => o.name || o.price);
+    return { id: id(j.id), v, offers, q: pairs(j.q, x => typeof x === 'string'), pets: (Array.isArray(j.pets) ? j.pets : []).filter(x => typeof x === 'string').slice(0, 5), done: pairs(j.done, x => x === true),
       own: list(j.own).slice(0, 50).map(t => ({ id: id(t.id), t: text(t.t, 120), d: date(t.d), done: t.done === true })).filter(t => t.t), made: date(j.made) || today() };
   }
   function clean(x) {
