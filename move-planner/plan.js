@@ -58,6 +58,7 @@
     f.bloodOk = !!(f.rule && f.rule.blood && f.rabiesOk && f.blood && parse(f.bloodDate) !== null && f.bloodDate <= today && f.bloodDate >= addDays(f.rabiesDate, south(f.rule) ? 21 : 30));
     // Australia and New Zealand accept a sample for 12 months only.
     if (f.bloodOk && south(f.rule)) f.bloodOk = (parse(f.arrival) === null ? today : f.arrival) <= addMonths(f.bloodDate, 12);
+    f.km = f.km || 800;
     f.pets = Math.min(5, Math.max(1, Math.round(+f.pets) || 1));
     return f;
   }
@@ -66,7 +67,7 @@
   function answers(v) {
     const dog = v.species === 'dog';
     return { from: v.from, to: v.to, pair: v.from + '-' + v.to, route: routeOf(v.from, v.to), species: v.species, pets: +v.pets, age: v.age, arrival: v.arrival, chip: v.chip === 'yes', rabies: v.rabies === 'yes', rabiesDate: v.rabiesDate,
-      passport: v.passport === 'yes', driving: v.drive === 'anyway', canDrive: v.drive !== 'no', size: v.size, blood: v.blood === 'yes', bloodDate: v.bloodDate,
+      passport: v.passport === 'yes', driving: v.drive === 'anyway', canDrive: v.drive !== 'no', km: Math.min(9999, Math.max(1, Math.round(+v.km) || 800)), size: v.size, blood: v.blood === 'yes', bloodDate: v.bloodDate,
       apart: !!v.apart, ownership: !!v.ownership, snub: dog && !!v.snub, banned: dog && !!v.banned };
   }
 
@@ -118,10 +119,13 @@
         ? { level: 'part', title: 'Yes, and without quarantine', text: 'Pets that qualify travel between Australia and New Zealand without an import permit. You need treatments, an official certificate and a flight as cargo.' }
         : { level: 'part', title: 'Possible, but start more than six months ahead', text: land + ' asks for a permit, ' + (f.rule.group === 3 ? 'a rabies blood test, ' : '') + 'a check of your pet’s identity months in advance and quarantine on arrival. You can do the vet steps and the permit yourself. The flight is cargo, so get a mover’s quote for that part.' };
     }
+    if (data.land(f.from, f.to)) return f.canDrive
+      ? { level: 'yes', title: 'Yes, you can do this yourself', text: 'Your ' + f.species + ' travels in your own car, with no sea crossing and no pet ticket. Your vet handles the paperwork.' }
+      : { level: 'part', title: 'Yes, but the journey needs planning', text: 'The rules are easy. Without a car, ask the railway or an airline for a pet place before you book, or use a road mover.' };
     if (data.road(f.from, f.to) && !f.route) return f.driving || f.canDrive
       ? { level: 'yes', title: 'Yes, you can do this yourself', text: 'Your ' + f.species + ' travels in your own car, through the tunnel or by ferry. Your vet handles most of the paperwork.' }
       : { level: 'part', title: 'Harder without a car', text: f.to === 'GB' ? 'Pets normally enter Great Britain by air only as cargo, so without a car a road mover is the simpler choice.' : 'Without a car you need an airline that takes pets out of the UK, or a road mover.' };
-    if (data.flight(f.from, f.to) && !f.rule.blood) return { level: 'part', title: 'Often yes, if you travel together', text: 'Your vet can handle the main steps. ' + (f.from === 'CA' || f.to === 'CA' ? 'The airline is the hard part: it' : 'By car you need no pet ticket. If you fly, the airline') + ' must confirm a place for your ' + f.species + ' on your flight.' + (data.moverPrice(f.from, f.to) ? '' : ' We found no published mover price for this route, so ask for quotes before you compare.') };
+    if (data.flight(f.from, f.to) && !f.rule.blood) return { level: 'part', title: 'Often yes, if you travel together', text: 'Your vet can handle the main steps. ' + 'The airline is the hard part: it' + ' must confirm a place for your ' + f.species + ' on your flight.' + (data.moverPrice(f.from, f.to) ? '' : ' We found no published mover price for this route, so ask for quotes before you compare.') };
     if (f.cover === 'rules' || f.cover === 'prices') return { level: 'part', title: f.rule.blood ? 'Possible, but plan well ahead' : 'The entry rules are manageable', text: (f.rule.blood ? (f.rule.set === 'us' ? 'Dogs from this origin need a rabies blood test and a booked animal care facility at the airport of arrival. ' : 'Pets from this origin need a rabies blood test and a long wait. ') : f.rule.set === 'us' ? 'The national rules for this move are light. ' : 'Your vet can handle the main steps. ') + '' + (f.cover === 'prices' ? 'We found a mover’s price but no price for doing the transport yourself, so ask for that before you decide.' : 'We have checked the entry rules but not the transport prices, so we cannot say yet whether doing it yourself pays off.') + (f.to === 'GB' ? ' Pets on commercial flights into Great Britain normally travel as cargo.' : '') };
     if (f.route === 'de-gb') return f.driving || f.canDrive
       ? { level: 'yes', title: 'Yes, you can do this yourself', text: 'Your ' + f.species + ' travels in your own car, by ferry or through the tunnel. Your vet handles most of the paperwork.' }
@@ -246,6 +250,8 @@
     ];
   }
 
+  // Without one of these prices a total would look far too low, so the page shows none.
+  const KEY = ['transport', 'cargo', 'mover'];
   const convert = (n, from, to) => n / data.rates[from] * data.rates[to];
 
   // quotes: { itemId: number in display currency }. A person's own figure always replaces the published one.
@@ -268,7 +274,10 @@
       const r = rows.filter(x => x.part === part), known = r.filter(x => x.kind !== 'missing');
       return { min: known.reduce((t, x) => t + x.min, 0), max: known.some(x => x.max === null) ? null : known.reduce((t, x) => t + x.max, 0), known: known.length, missing: r.filter(x => x.kind === 'missing').map(x => x.label) };
     };
-    return { rows, both: sum('both'), diy: sum('diy'), pro: sum('pro') };
+    const both = sum('both'), diy = sum('diy'), pro = sum('pro');
+    // What a person pays in all: the shared costs belong to both options.
+    const total = x => ({ min: both.min + x.min, max: both.max === null || x.max === null ? null : both.max + x.max, known: x.known, missing: both.missing.concat(x.missing), key: (rows.find(r => r.kind === 'missing' && KEY.includes(r.id) && x.parts.includes(r.id)) || {}).label || null });
+    return { rows, both, diy, pro, total: { diy: total(Object.assign(diy, { parts: ['transport', 'cargo'] })), pro: total(Object.assign(pro, { parts: ['mover'] })) } };
   }
 
   return { answers, parse, monthsBefore, ruleFor, routeOf, coverage, facts, dates, blockers, verdict, steps, costs, convert, addDays, addMonths, latestSample };

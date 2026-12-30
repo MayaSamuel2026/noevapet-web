@@ -56,7 +56,7 @@ test('calendar file: open dated steps only, escaped and folded', () => {
   assert.equal(S.ics(jour({ to: 'BR' }), S.view(jour({ to: 'BR' }), [], T), T), null);
 });
 test('guide pages match the rules and prices in the planner', () => {
-  const { out, guides } = require('../guides.cjs');
-  for (const f in out) assert.equal(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), out[f], f + ': run node guides.cjs');
+  const { out, guides } = require('../build.cjs');
+  for (const f in out) assert.equal(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), out[f], f + ': run node build.cjs');
   for (const g of guides) assert.ok(!/undefined|null|NaN/.test(out[g.file + '.html']), g.file);
 });

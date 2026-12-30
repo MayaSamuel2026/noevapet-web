@@ -3,8 +3,8 @@
 set -eu
 out=$1; here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$out/fonts" "$out/img"
-(cd "$here" && node guides.cjs)
-cp "$here"/data.js "$here"/plan.js "$here"/store.js "$here"/app.js "$here"/my.js "$here"/site.css "$out/"; cp "$here"/fonts/* "$out/fonts/"; cp "$here"/img/* "$out/img/"
+(cd "$here" && node build.cjs)
+cp "$here"/*.js "$here"/site.css "$out/"; cp "$here"/fonts/* "$out/fonts/"; cp "$here"/img/* "$out/img/"
 map=""
 for p in "$here"/*.html; do f=$(basename "$p")
   sed -e '/^<div class="draft">/d' -e '/<meta name="robots" content="noindex,nofollow">/d' -e '/<meta name="claude:search"/d' "$p" > "$out/$f"

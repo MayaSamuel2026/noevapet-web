@@ -44,7 +44,7 @@ test('Heathrow charge: collection once, extra pets at 55', () => {
 });
 test('own quote replaces the published price, zero included', () => {
   const c = P.costs(s({}), T, 'EUR', { mover: 800, petfare: 0 });
-  assert.equal(c.pro.min, 800); assert.equal(c.pro.max, 800); assert.equal(c.diy.min, 0);
+  assert.equal(c.pro.min, 800); assert.equal(c.pro.max, 800); assert.equal(c.rows.find(x => x.id === 'petfare').max, 0);
 });
 test('cats need no tapeworm treatment', () => {
   const cat = s({ species: 'cat' });
@@ -61,7 +61,7 @@ test('commercial or unsupported moves show no cost and no dates', () => {
 });
 test('every published price and step names a known source', () => {
   for (const [k, r] of Object.entries(D.routes)) {
-    for (const i of r.items) { if (i.price) assert.ok(D.sources[i.source], k + i.id); if (i.source2) assert.ok(D.sources[i.source2]); }
+    for (const size of ['cabin', 'hold', 'cargo']) for (const x of P.costs(s({ from: k.slice(0, 2).toUpperCase(), to: k.slice(3).toUpperCase(), size, chip: false, passport: false }), T, 'EUR').rows) { if (x.kind === 'published') assert.ok(x.sources.length, k + x.id); for (const y of x.sources) assert.ok(D.sources[y], k + x.id + y); }
     for (const x of P.steps(s({ from: k.slice(0, 2).toUpperCase(), to: k.slice(3).toUpperCase() }), T)) assert.ok(D.sources[x.source], x.title);
   }
 });
@@ -80,7 +80,7 @@ test('tapeworm: Ireland, Finland, Malta and Great Britain only, not between exem
 test('unchecked destination: no rules, no dates, no published price', () => {
   const o = s({ from: 'DE', to: 'TH' });
   assert.equal(P.coverage('DE', 'TH'), 'open'); assert.equal(P.dates(o, T).known, false); assert.equal(P.steps(o, T).length, 0);
-  const c = P.costs(o, T, 'EUR'); assert.ok(c.rows.length && c.rows.every(x => x.kind === 'missing'));
+  const c = P.costs(o, T, 'EUR'); assert.ok(['transport', 'mover'].every(k => c.rows.find(x => x.id === k).kind === 'missing') && c.total.diy.key && c.total.pro.key);
 });
 test('Switzerland from a high-risk country: 30 days, then 3 months, no pets under 7 months', () => {
   const o = s({ from: 'LK', to: 'CH', rabies: false });
@@ -144,8 +144,8 @@ test('Sri Lanka: main steps, no dates while official pages disagree', () => {
 });
 test('Switzerland and Canada prices', () => {
   const row = (o, cur, id) => P.costs(s(o), T, cur).rows.find(x => x.id === id);
-  let r = row({ from: 'CH', to: 'GB' }, 'GBP', 'mover'); assert.deepEqual([r.min, r.max].map(Math.round), [1100, 1500]);
-  r = row({ from: 'CH', to: 'FR' }, 'CHF', 'hold'); assert.deepEqual([r.min, r.max].map(Math.round), [115, 230]);
+  let r = row({ from: 'CH', to: 'GB' }, 'GBP', 'mover'); assert.deepEqual([r.min, r.max].map(Math.round), [350, 1500]);
+  r = row({ from: 'CH', to: 'FR', driving: false, canDrive: false }, 'CHF', 'hold'); assert.deepEqual([r.min, r.max].map(Math.round), [115, 230]);
   assert.equal(row({ from: 'CH', to: 'CA' }, 'CAD', 'mover').kind, 'missing');
   r = row({ from: 'CA', to: 'DE', pets: 2 }, 'CAD', 'mover'); assert.deepEqual([r.min, r.max].map(Math.round), [8000, 17000]);
   r = row({ from: 'DE', to: 'CA', pets: 2 }, 'CAD', 'inspection'); assert.equal(+r.min.toFixed(2), 43.11);
@@ -163,5 +163,19 @@ test('Australian official charges, and an extra pet with the Swiss road mover', 
   const row = (o, cur, id) => P.costs(s(o), T, cur).rows.find(x => x.id === id);
   assert.equal(Math.round(row({ from: 'DE', to: 'AU', pets: 2 }, 'AUD', 'permitAu').min), 925);
   assert.equal(Math.round(row({ from: 'JP', to: 'AU' }, 'AUD', 'quarantine').min), 1972);
-  const r = row({ from: 'CH', to: 'GB', pets: 2 }, 'GBP', 'mover'); assert.deepEqual([r.min, r.max].map(Math.round), [1150, 1650]);
+  const r = row({ from: 'CH', to: 'GB', pets: 2 }, 'GBP', 'mover'); assert.deepEqual([r.min, r.max].map(Math.round), [400, 1650]);
+});
+
+test('totals include the shared costs, the car and the fuel; a missing key price shows no total', () => {
+  const o = s({ from: 'DE', to: 'GB', driving: true, canDrive: true, km: 800 }), c = P.costs(o, T, 'EUR');
+  assert.ok(Math.abs(c.total.diy.min - c.both.min - c.diy.min) < 1e-9); assert.ok(Math.abs(c.total.pro.min - c.both.min - c.pro.min) < 1e-9);
+  const sum = c.rows.filter(r => r.part !== 'pro' && r.min).reduce((t, r) => t + r.min, 0); assert.ok(Math.abs(sum - c.total.diy.min) < 1e-9);
+  const back = P.costs(Object.assign({}, o, { driving: false }), T, 'EUR'), f = (x, id) => x.rows.find(r => r.id === id).min;
+  assert.equal(Math.round(f(back, 'fuel') / f(c, 'fuel')), 2); assert.equal(Math.round(f(back, 'car') / f(c, 'car')), 2);
+  assert.ok(P.costs(s({ from: 'LK', to: 'GB' }), T, 'EUR').total.pro.key); assert.equal(c.total.pro.key, null);
+});
+test('inside the European mainland you simply drive', () => {
+  const o = s({ from: 'DE', to: 'FR', driving: true, canDrive: true }), ids = P.costs(o, T, 'EUR').rows.map(r => r.id);
+  assert.equal(P.verdict(o, T).level, 'yes'); assert.ok(ids.includes('fuel') && !ids.includes('petfare') && !ids.includes('crate'));
+  assert.ok(!P.costs(Object.assign({}, o, { canDrive: false }), T, 'EUR').rows.some(r => r.id === 'fuel'));
 });

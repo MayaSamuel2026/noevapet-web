@@ -27,6 +27,7 @@
     if (!c(s.from) || !c(s.to)) return null;
     v.from = s.from; v.to = s.to;
     for (const k in FORM) v[k] = pick(s[k], FORM[k]);
+    v.km = /^\d{1,4}$/.test(s.km) ? s.km : '800';
     ['arrival', 'rabiesDate', 'bloodDate'].forEach(k => { v[k] = date(s[k]); });
     ['snub', 'banned', 'apart', 'ownership'].forEach(k => { v[k] = s[k] === true; });
     const pairs = (o, ok) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(e => ok(e[1])).slice(0, 200).map(e => [e[0].slice(0, 120), typeof e[1] === 'string' ? e[1].slice(0, 20) : true]));

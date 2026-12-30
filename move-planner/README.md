@@ -5,12 +5,13 @@ Static pages, no server. Nothing is sent; pets and journeys are stored only in t
 It is separate from the shop site on `production` / `production-de` and does not use NOEVA CORE.
 
 - `data.js`: prices, rules' sources and exchange rates. Change a value only after reading its source, and update `read`.
-- `plan.js`: dates, eligibility and cost logic. `app.js`: the page.
+- `plan.js`: dates, eligibility and cost logic. `total` includes the shared vet costs and the owner's car or flight for the pet; if the price of the transport itself is missing, `key` is set and the pages show no total. Fuel: 6 to 9 litres per 100 km at the EU bulletin's petrol price for Germany, 800 km unless changed.
+- `plan.html` and `app.js`: the planner. `view.js`: how prices look, shared by planner and guides. `combo.js`: country fields. `home.js`: route finder, and forwards old `index.html#...` links. `crate.js`: crate calculator.
+- `build.cjs` writes `index.html`, `guides.html`, all guide pages, `related.js` and the header and footer of the other pages. `guides.cjs` holds the guide texts. Run `node build.cjs` after every change to data, texts, header or footer; a test fails if you forget. Never edit the generated pages. Add a guide only for rules that were read at the source.
 - Coverage: entry rules belong to the destination and sort every origin into groups (`ruleFor` in `plan.js`, country lists in `data.js`).
   Checked destinations: Great Britain, the 27 EU countries, Switzerland, Canada, the USA, Australia, New Zealand. Sri Lanka is `unsure`: main steps, no dates.
   Origins missing from Australia's or New Zealand's list are `refused`. `prices` routes have some transport prices (`flight` and `moverPrice` in `data.js`). `full` routes also have prices and dates: DE-GB, GB-CA, LK-GB.
   Every other destination is shown as not yet checked, with no rules, dates or prices. Add an `authorities` link only after opening the page.
-- `guides.cjs` writes `guides.html`, the guide pages and the guide list in `index.html` from `plan.js` and `data.js`. Run `node guides.cjs` after every change to those files, the header or the draft bar; a test fails if you forget. Never edit the generated pages. Add a guide only for rules that were read at the source.
 - `store.js`: saved pets and journeys (storage key `noevapet`), import checks, calendar file. `my.js`: the My pets and My journeys pages. Keep the field names, or convert old data: visitors' saved entries must still load. Ticks are stored by step title, so renaming a step in `plan.js` clears its tick.
 - Accounts, document uploads, further languages, a partner directory and paid services are left for later on purpose.
 - Tests: `node --test test/*.cjs`
@@ -18,6 +19,7 @@ It is separate from the shop site on `production` / `production-de` and does not
 Rules: never guess a price or count a missing one as zero. Rules come from authorities only. Moves outside an ordinary pet move show no cost and no dates. Do not imply that a mover is a partner before one has agreed.
 
 Still open
+- Prices for single items come from few companies each, and some are from 2024 or 2025 (MoveHub, Advance Moves). Replace them when newer ones are found. Air France's pet page could not be read.
 - Read every source on the live page. The draft used stored page copies, some without a date. On 29 December 2026 the undated and older pages were read a second time.
 - Air Canada's restriction table does not name the UK. Ask the airline to confirm UK departures all the same.
 - Australia: recheck both approved-country lists, because an origin missing from them is refused. Norfolk Island and Cocos Islands to Australia are not covered.
