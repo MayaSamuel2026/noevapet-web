@@ -44,7 +44,7 @@
     lhHold: { name: 'Lufthansa: animals in the hold', url: 'https://www.lufthansa.com/au/en/tiere-als-uebergepaeck', read: null },
     lhCabin: { name: 'Lufthansa: animals in the cabin', url: 'https://www.lufthansa.com/dk/en/tiere-als-handgepaeck', read: '2026-12-29' },
     clicktrans: { name: 'Clicktrans: what animal transport costs', url: 'https://clicktrans.de/info/was-kostet-ein-tiertransport', read: null },
-    au3: { name: 'Australian Department of Agriculture: step-by-step guides', url: 'https://www.agriculture.gov.au/biosecurity-trade/cats-dogs/how-to-import/step-by-step-guides', read: null, official: true },
+    au3: { name: 'Australian Department of Agriculture: step-by-step guides', url: 'https://www.agriculture.gov.au/cats-dogs/step-by-step-guides', read: null, updated: '2026-12-01', official: true },
     auCert: { name: 'Australian Department of Agriculture: approved countries without a certificate', url: 'https://www.agriculture.gov.au/cats-dogs/step-by-step-guides', read: null, official: true },
     au2Dog: { name: 'Australian Department of Agriculture: dogs from Group 2 countries', url: 'https://www.agriculture.gov.au/biosecurity-trade/cats-dogs/step-by-step-guides/category-2-step-by-step-guide-for-dogs', read: null, updated: '2026-08-06', official: true },
     au2Cat: { name: 'Australian Department of Agriculture: cats from Group 2 countries', url: 'https://www.agriculture.gov.au/biosecurity-trade/cats-dogs/how-to-import/step-by-step-guides/category2-step-by-step-guide-for-cats', read: null, updated: '2026-07-23', official: true },
