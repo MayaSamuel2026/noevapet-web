@@ -161,12 +161,6 @@ test('USA: the screwworm step follows the official list', () => {
   const mx = P.steps(s({ from: 'MX', to: 'US' }), T).find(x => /^Screwworm/.test(x.title)); assert.match(mx.text, /SENASICA/); assert.equal(mx.source, 'usWormMx');
   assert.ok(!P.steps(s({ from: 'MX', to: 'US', species: 'cat' }), T).some(x => /^Screwworm/.test(x.title)));
 });
-test('Australia: approved countries without an agreed certificate get a question, no dates', () => {
-  assert.equal(D.auNoCert.size, 20);
-  for (const from of D.auNoCert) { assert.ok(D.auGroup[2].has(from) || D.auGroup[3].has(from), from); const o = s({ from, to: 'AU' }); assert.equal(P.dates(o, T).known, false, from); assert.equal(P.steps(o, T).length, 1, from); }
-  assert.equal(P.verdict(s({ from: 'IS', to: 'AU' }), T).title, 'Ask Australia before you do anything');
-  assert.equal(P.dates(s({ from: 'IS', to: 'NZ' }), T).known, true); assert.equal(P.dates(s({ from: 'JP', to: 'AU' }), T).known, true);
-});
 test('Australian official charges, and an extra pet with the Swiss road mover', () => {
   const row = (o, cur, id) => P.costs(s(o), T, cur).rows.find(x => x.id === id);
   assert.equal(Math.round(row({ from: 'DE', to: 'AU', pets: 2 }, 'AUD', 'permitAu').min), 925);

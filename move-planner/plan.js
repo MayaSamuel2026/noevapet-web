@@ -32,7 +32,7 @@
     if (to === 'AU' || to === 'NZ') {
       const groups = to === 'AU' ? data.auGroup : data.nzGroup, group = +Object.keys(groups).find(g => groups[g].has(from)) || 0, s = to.toLowerCase();
       if (to === 'AU' && (from === 'NF' || from === 'CC')) return null; // own rules, not read
-      return { set: s, group, refused: !group, noCert: to === 'AU' && data.auNoCert.has(from), doc: 'cert', rabies: group === 3, blood: group === 3, worm: false };
+      return { set: s, group, refused: !group, doc: 'cert', rabies: group === 3, blood: group === 3, worm: false };
     }
     if (to === 'LK') return { set: 'lk', unsure: true, doc: 'cert', blood: false, worm: false };
     if (to === 'CA') return { set: 'ca', doc: 'cert', blood: false, worm: false };
@@ -78,7 +78,7 @@
     const arrival = parse(f.arrival) === null ? null : f.arrival;
     // A saved journey keeps the day it was made, so notice periods do not start again every day. Overdue steps are flagged on their own.
     const start = parse(input.start) !== null && input.start < today ? input.start : today;
-    if (!r || r.refused || r.unsure || r.noCert || f.lived) return { known: false, earliest: null, arrival, feasible: false };
+    if (!r || r.refused || r.unsure || f.lived) return { known: false, earliest: null, arrival, feasible: false };
     let earliest = today;
     if (['gb', 'eu', 'ch'].includes(r.set)) earliest = later(earliest, addDays(vacc, 22));
     if (south(r)) {
@@ -114,7 +114,6 @@
     if (blockers(f).length) return { level: 'stop', title: 'Get official advice first', text: 'Your answers fall outside an ordinary pet move, so we show no cost or dates.' };
     if (f.cover === 'open') return { level: 'open', title: 'We have not checked this country yet', text: 'We show no rules or dates for it, because a wrong rule can leave a pet refused or in quarantine. ' + (priced(f.from, f.to) ? 'We did find a published mover price. ' : '') + 'You can still use the quote brief and compare your own prices below.' };
     if (f.cover === 'unsure') return { level: 'part', title: 'Possible, but get the rules in writing', text: 'Sri Lanka changed its rules in 2026, and some official pages still show older ones. We show the main steps without a calendar. Get the current conditions from its animal health department before you book.' };
-    if (f.rule.noCert) return { level: 'part', title: 'Ask Australia before you do anything', text: 'Australia approves the country you leave, but its page names no agreed health certificate for it. Without one, your pet cannot travel directly from there. We show no dates until the authority confirms.' };
     if (south(f.rule)) {
       const land = f.rule.set === 'au' ? 'Australia' : 'New Zealand';
       return f.rule.group === 1
@@ -143,7 +142,6 @@
     const f = facts(input, today), r = f.rule, known = dates(f, today).known, a = parse(f.arrival) === null ? null : f.arrival;
     if (!r || (known && !a) || blockers(f).length) return [];
     const dog = f.species === 'dog', out = [], gb = r.set === 'gb', ca = r.set === 'ca', ch = r.set === 'ch', us = r.set === 'us';
-    if (r.noCert) return [{ from: null, to: null, title: 'Ask the Australian authority about a certificate', text: 'Ask in writing whether a health certificate now exists for the country you leave. If not, the usual way is to live with your pet for at least 180 days in an approved country that has one, and to meet that country’s conditions.', source: 'auCert', done: false }];
     if (south(r)) return known ? southSteps(f, today, a) : [];
     if (r.set === 'lk') return lankaSteps(dog);
     const at = n => known ? addDays(a, n) : null;
