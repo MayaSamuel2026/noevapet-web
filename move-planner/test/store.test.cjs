@@ -71,3 +71,10 @@ test('every source shows its status in the same words', () => {
   for (const x of t) assert.match(x, /^(read \d+ \w+ \d{4}|page updated \d+ \w+ \d{4}|read as a copy without a date)$/);
   const c = P.costs(P.answers(v({ from: 'DE' })), T, 'EUR'); for (const r of c.rows) for (const k of r.sources) assert.ok(V.lines(c, 'EUR').includes(V.cite(k)), r.id);
 });
+test('the disclaimer stands on every guide, the plan, My journeys, the legal notice and in the calendar file', () => {
+  const { out, guides } = require('../build.cjs'), has = (f, k) => assert.equal(out[f].split('data-rely="' + k + '"').length, 2, f);
+  for (const g of guides) has(g.file + '.html', 'guide');
+  has('plan.html', 'plan'); has('my-journeys.html', 'journey'); assert.match(out['legal.html'], /id="rely"/);
+  for (const f in out) if (f.endsWith('.html')) assert.match(out[f], /<footer>[\s\S]*not official, veterinary or legal advice/, f);
+  const j = jour({}, {}); assert.match(S.ics(j, S.view(j, [pet()], T), T).replace(/\r\n /g, ''), /not official advice/);
+});

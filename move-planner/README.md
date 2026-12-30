@@ -17,6 +17,7 @@ It is separate from the shop site on `production` / `production-de` and does not
 - Accounts, document uploads, further languages, a partner directory and paid services are left for later on purpose.
 - Dates: a blood sample must be 3 months and 90 days old when the certificate is signed (EU, Switzerland) or the journey starts (Great Britain), so arrival is at least a day later. New Zealand: the plan counts by the 2026 standard; until 31 March 2027 the 2021 one is accepted too, which the page says but does not calculate. A pet that lived in another country in the past 6 months gets no dates (`lived`, form field `thirdCountry`).
 - New visitors see no example dates. Saving and copying need both confirmations (`petConfirmed`, `tripConfirmed`), which any changed answer resets. `plan.html#de-gb-dog-mover` opens the plan at the movers.
+- Disclaimer: the short texts are in `RELY` in `build.cjs`, which writes them into every guide, the plan and My journeys. The long one is `legal.html#rely`. It does not limit liability; a lawyer has not reviewed it.
 - Tests: `node --test test/*.cjs`
 
 Rules: never guess a price or count a missing one as zero. Rules come from authorities only. Moves outside an ordinary pet move show no cost and no dates. Do not imply that a mover is a partner before one has agreed.

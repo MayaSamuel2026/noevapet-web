@@ -90,7 +90,7 @@
     const t = s => s.replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n'), d = x => x.replace(/-/g, ''), size = c => c.codePointAt(0) < 128 ? 1 : c.codePointAt(0) < 2048 ? 2 : c.codePointAt(0) < 65536 ? 3 : 4;
     const fold = l => { let out = '', n = 0; for (const c of l) { if (n + size(c) > 73) { out += '\r\n '; n = 1; } out += c; n += size(c); } return out; };
     const ev = v.all.filter(s => !s.done && s.to).flatMap((s, i) => ['BEGIN:VEVENT', 'UID:' + j.id + '-' + i + '@noevapet.com', 'DTSTAMP:' + d(stamp) + 'T000000Z', 'DTSTART;VALUE=DATE:' + d(s.to), 'DTEND;VALUE=DATE:' + d(P.addDays(s.to, 1)), 'SUMMARY:' + t(s.title),
-      'DESCRIPTION:' + t(s.text + (s.text ? ' ' : '') + 'From NoevaPet. Check the official page before you act.'), 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + t(s.title), 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT']);
+      'DESCRIPTION:' + t(s.text + (s.text ? ' ' : '') + 'From NoevaPet, planning help and not official advice. Rules and dates can change: confirm this step with the authority, your vet or the carrier before you act.'), 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + t(s.title), 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT']);
     return ev.length ? ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NoevaPet//Journey//EN', ...ev, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n' : null;
   }
   return { esc, nameOf, day, today, newId, clean, cleanPet, cleanJourney, load, save, clear, ageOn, formOf, warnings, view, ics, RECORD };
