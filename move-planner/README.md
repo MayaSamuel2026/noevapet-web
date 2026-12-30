@@ -26,7 +26,7 @@ Still open
 - Air Canada's restriction table does not name the UK. Ask the airline to confirm UK departures all the same.
 - Australia: both approved-country lists match the official pages (30 December 2026). Its step-by-step page, in an undated copy, says 20 approved countries have no agreed health certificate (`auNoCert`): these get one question to ask and no dates. Other copies do not show that list, so confirm it on the live page. Norfolk Island and Cocos Islands to Australia are not covered.
 - New Zealand: prices of the three approved quarantine facilities.
-- Sri Lanka: read the DAPH health requirements for dogs and cats in force since 1 January 2026 (https://daph.gov.lk/files/uploads/pdf_document/0-1767258605.pdf and 0-1767258721.pdf). The site did not answer. Until then: main steps, no dates.
+- Sri Lanka: read the DAPH health requirements for dogs and cats in force since 1 January 2026 (https://daph.gov.lk/files/uploads/pdf_document/0-1767258605.pdf and 0-1767258721.pdf). On 30 December 2026 the site still dropped every connection. The Australian government pages for Sri Lanka, reviewed 22 January 2026, match the steps shown. Until the originals are read: main steps, no dates.
 - SWISS and Lufthansa do not define their price zones on the pages read; Canada as "long-haul" is our reading.
 - Switzerland from high-risk countries: article 15 as in force since 15 November 2026 asks for 90 days between sample and entry (read in the copy on justement.ch; Fedlex refuses automated reading). The federal application page still says 3 months. The planner counts the longer of the two. Confirm on Fedlex.
 - USA: dogs from Mexico need a certificate from a SENASICA-approved vet (USDA import alert updated 9 July 2025, copy of 23 October 2026).
