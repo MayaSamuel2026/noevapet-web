@@ -249,7 +249,7 @@
       step('Ask for written permission', 'Sri Lanka’s animal health department issues approval letters for dogs and cats before they travel. Apply through its import page and wait for the written answer before you book.', 'lkClear'),
       step('Microchip and vaccinations', 'An ISO microchip, and valid vaccinations against rabies and the usual ' + (dog ? 'dog' : 'cat') + ' diseases.'),
       ...(dog ? [step('Blood tests for dogs', 'Negative results for leishmania and heartworm within one month before departure. British notes also ask for a Babesia test. Ask which apply to you.')] : []),
-      step('Parasite treatment', 'Against ticks, fleas and worms within 14 days before departure.'),
+      step('Parasite treatment', 'Against ticks, fleas and worms within 14 days before departure.' + (dog ? ' British notes ask for it within 7 days, so the last week suits both.' : '')),
       step('Health certificate', 'An official vet issues it within 10 days before export.'),
       step('Arrival', 'Tell the quarantine office before you travel. Sri Lankan law sets at least 30 days of quarantine for every imported animal. ' + (dog ? 'Ask whether your dog can spend it at home.' : 'The conditions for cats from Australia allow it at home. Ask whether yours can too.'), 'lkQuar')
     ];

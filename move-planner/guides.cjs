@@ -222,6 +222,7 @@ const guides = [
     next: ['pet-travel-documents', 'pet-mover-or-diy', 'pet-travel-checklist'],
     parts: [h2('The main steps for a dog', steps({ from: 'DE', to: 'LK' })),
       h2('What to ask the department', facts(['Which conditions apply now to your pet, coming from your country?', 'Do any countries on the way change them?', 'Can your pet spend the quarantine at home?', 'Which blood tests are needed, and how old may the results be?', 'How long does the permission take, and how long is it valid?']) + src('daphIn', 'lkClear', 'lkQuar')),
+      h2('Good to know', facts(['Sri Lanka Customs lets one person bring two pets without an import licence: two dogs, two cats or one of each. Ask before you travel with more. ' + link('lkLimit') + '.', 'Dogs from the UK: the British notes ask for blood tests for heartworm, leishmania and two kinds of Babesia within 30 days before export. ' + link('ukLkDog') + '.'])),
       h2('What it costs', p('We found no published price for the transport to Sri Lanka. Send the same request to several movers and ask each for one written total with transport, crate, papers, permits, handling, customs and taxes. The planner writes that request for you.')),
       h2('Leaving again later', p('Moving on to the UK, the EU or Switzerland needs a rabies blood test and about four months. Australia and New Zealand accept no pets directly from Sri Lanka. If you may move on, plan the test early.') + p(go('pet-move-sri-lanka-to-uk', 'Sri Lanka to the UK, step by step') + '.'))] }
 ];
