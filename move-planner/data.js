@@ -112,6 +112,8 @@
 
   // part: 'both' is paid either way, 'diy' only when you do it yourself, 'pro' only with a mover.
   // No price object means no published price was found. max: null means "from".
+  // Without a price an item counts as required, unless `depends` says that it does not arise on every move.
+  const materials = when => ({ id: 'materials', part: 'both', label: s => !noChip(s) ? 'The vaccine itself' : needRabies(s) && s.rule && s.rule.rabies ? 'The vaccine and the chip themselves' : 'The chip itself', when, note: 'Charged on top of the vet’s fee.' });
   const needRabies = s => !s.rabiesOk, dog = s => s.species === 'dog', noChip = s => !s.chip;
   const vetGB = { chip: { price: { min: 22, max: 26.25, cur: 'GBP' }, per: 'pet', source: 'langford', source2: 'livVet' }, rabies: { price: { min: 40, max: 80, cur: 'GBP' }, per: 'pet', source: 'advance' }, worm: { price: { min: 20, max: 50, cur: 'GBP' }, per: 'pet', source: 'advance' } };
   const vetUS = { chip: { price: { min: 45, max: 65, cur: 'USD' }, per: 'pet', source: 'starPt' }, rabies: { price: { min: 20, max: 50, cur: 'USD' }, per: 'pet', source: 'starPt' } };
@@ -127,7 +129,7 @@
     { id: 'petfare', part: 'diy', label: 'Pet ticket for the Channel crossing', when: crossing, price: { min: 15, max: 24, cur: 'GBP' }, per: 'pet', source: 'leshuttlePet', source2: 'dfds', note: 'DFDS Dover to France £15 in the vehicle, LeShuttle £24, each way.' },
     { id: 'car', part: 'diy', label: s => 'Your car on the crossing, ' + (s.driving ? 'one way' : 'there and back'), when: crossing, price: s => ({ min: 124 * legs(s), max: null, cur: 'GBP' }), source: 'leshuttleCar', note: 'LeShuttle Standard ticket, “from” price. It covers you as well. Dates and vehicle size change it.' },
     { id: 'fuel', part: 'diy', label: s => 'Fuel for ' + (s.km * legs(s)).toLocaleString('en-GB') + ' km', when: car, price: s => ({ min: s.km * legs(s) * 0.06 * FUEL, max: s.km * legs(s) * 0.09 * FUEL, cur: 'EUR' }), source: 'fuel', note: 'Our calculation: 6 to 9 litres per 100 km at €1.90, the average petrol price in Germany. Enter your own distance under “Your trip”.' },
-    { id: 'tolls', part: 'diy', label: 'Tolls and overnight stays', when: car, note: 'Depends on your route.' }
+    { id: 'tolls', part: 'diy', label: 'Tolls and overnight stays', when: car, depends: true, note: 'Depends on your route.' }
   ];
   const routes = {
     'de-gb': {
@@ -135,7 +137,7 @@
       items: [
         { id: 'chip', part: 'both', label: 'Vet: fitting the microchip', when: noChip, price: got(10.24), per: 'pet', source: 'got', note: 'Fee item 238, one to three times the listed rate, with VAT.' },
         { id: 'rabies', part: 'both', label: 'Vet: check-up and rabies injection', when: needRabies, price: got(23.62 + 11.50), per: 'pet', source: 'got', note: 'Fee items 16 and 221, one to three times the listed rate, with VAT.' },
-        { id: 'materials', part: 'both', label: 'The vaccine and the chip themselves', when: s => needRabies(s) || noChip(s), note: 'Charged on top of the vet’s fee.' },
+        materials(s => needRabies(s) || noChip(s)),
         { id: 'worm', part: 'both', label: 'Vet: check-up and tapeworm treatment', when: dog, price: got(23.62 + 4.13), per: 'pet', source: 'got', note: 'Fee items 16 and 210, one to three times the listed rate, with VAT.' },
         { id: 'tablet', part: 'both', label: 'Tapeworm tablets', when: dog, price: { min: 3, max: 18, cur: 'EUR' }, per: 'pet', source: 'hanse', note: 'Depends on the weight of your dog and the product.' },
         { id: 'passport', part: 'both', label: 'EU pet passport', when: s => !s.passport, price: got(11.20), per: 'pet', source: 'hanse', note: 'The fee schedule sets €11.20 for the entry, one to three times, with VAT.' },
@@ -242,12 +244,13 @@
     { id: 'chipDe', part: 'both', label: 'Vet: fitting the microchip', when: s => noChip(s) && s.from === 'DE', price: got(10.24), per: 'pet', source: 'got', note: 'Fee item 238, one to three times the listed rate, with VAT. The chip itself is extra.' },
     { id: 'rabies', part: 'both', label: 'Vet: rabies vaccination', when: s => s.rule && s.rule.rabies && needRabies(s) && s.from !== 'DE', ...vet('rabies', 'Ask your vet.') },
     { id: 'rabiesDe', part: 'both', label: 'Vet: check-up and rabies injection', when: s => s.rule && s.rule.rabies && needRabies(s) && s.from === 'DE', price: got(23.62 + 11.50), per: 'pet', source: 'got', note: 'Fee items 16 and 221, one to three times the listed rate, with VAT. The vaccine is extra.' },
+    materials(s => s.from === 'DE' && (noChip(s) || (!!s.rule && s.rule.rabies && needRabies(s)))),
     { id: 'lab', part: 'both', label: 'Rabies blood test, laboratory', when: s => s.rule && lead(s) && s.rule.blood && !s.bloodOk, price: { min: 81.05, max: 81.05, cur: 'EUR' }, per: 'pet', source: 'ages', note: 'The Austrian state laboratory, price for customers outside the EU without VAT. One example; confirm approval before you send a sample.' },
     { id: 'labUs', part: 'both', label: 'Rabies blood test, laboratory', when: s => s.rule && !lead(s) && s.rule.blood && !s.bloodOk, note: s => s.rule.set === 'us' ? 'Must be a laboratory approved by the CDC.' : 'Must be a laboratory that the destination accepts.' },
     { id: 'facility', part: 'both', label: 'CDC-registered animal care facility on arrival', when: s => s.rule && s.rule.set === 'us' && s.rule.blood, note: 'Includes an examination and a new rabies vaccination. The owner pays; each facility sets its price.' },
     { id: 'sample', part: 'both', label: 'Blood sample and courier to the laboratory', when: s => s.rule && s.rule.blood && !s.bloodOk, note: 'Your vet takes and sends the sample.' },
     { id: 'worm', part: 'both', label: 'Vet: tapeworm treatment', when: s => s.rule && s.rule.worm && dog(s), ...vet('worm', 'Ask your vet.') },
-    { id: 'papers', part: 'both', label: 'Travel papers', when: s => !(s.rule && s.rule.doc === 'passport' && s.passport), per: 'pet',
+    { id: 'papers', part: 'both', label: 'Travel papers', depends: s => !s.rule || (s.rule.set === 'us' && !s.rule.blood), when: s => !(s.rule && s.rule.doc === 'passport' && s.passport), per: 'pet',
       price: s => !s.rule ? null : s.from === 'DE' && s.rule.doc === 'passport' ? got(11.20) : s.from === 'GB' && s.rule.set === 'eu' ? { min: 110, max: 384, cur: 'GBP' } : s.from === 'US' && ['gb', 'eu', 'ch'].includes(s.rule.set) ? { min: 251, max: 560, cur: 'USD' } : null,
       source: s => !s.rule ? null : s.from === 'DE' && s.rule.doc === 'passport' ? 'hanse' : s.from === 'GB' && s.rule.set === 'eu' ? 'connexion' : s.from === 'US' && ['gb', 'eu', 'ch'].includes(s.rule.set) ? 'starPt' : null,
       note: s => s.from === 'DE' && s.rule && s.rule.doc === 'passport' ? 'EU pet passport: the fee schedule sets €11.20 for the entry, one to three times, with VAT.' : s.from === 'GB' && s.rule && s.rule.set === 'eu' ? 'Animal health certificate for one pet. Prices differ a lot between vets, and extra pets on the same certificate cost less.' : s.from === 'US' && s.rule && ['gb', 'eu', 'ch'].includes(s.rule.set) ? 'Vet export exam and certificate $150 to $400, plus the US authority’s stamp at $101 to $160.' : s.to === 'US' ? 'The CDC dog form is free. Your vet, the state or the airline may charge for or ask for other papers.' : downUnder(s) ? 'The official health certificate and its stamp. The permit is listed separately.' : 'Pet passport or health certificate, and a permit where the country asks for one.' },
@@ -266,7 +269,7 @@
     { id: 'transport', part: 'diy', label: s => s.to === 'GB' && s.from === 'CA' ? 'Air cargo to the UK' : 'Pet ticket, ferry or air cargo', when: s => !fly(s) && !wheels(s), per: 'pet', price: ukAir, source: s => ukAir(s) ? 'movehub' : null,
       note: s => ukAir(s) ? 'Flight only, a rough guide from October 2024: small dog to large dog, or a cat.' : 'Ask the airline or ferry company before you book your own ticket.' },
     crate(s => !wheels(s)),
-    { id: 'arrival', part: 'diy', label: 'Customs and handling on arrival', when: s => !wheels(s) && !(fly(s) && !noHold(s)), note: 'Often applies to air cargo. Ask the airline what the arrival airport charges.' },
+    { id: 'arrival', part: 'diy', label: 'Customs and handling on arrival', depends: true, when: s => !wheels(s) && !(fly(s) && !noHold(s)), note: 'Often applies to air cargo. Ask the airline what the arrival airport charges.' },
     { id: 'mover', part: 'pro', label: 'Pet mover', price: s => { const m = mp(s); return m && (typeof m.price === 'function' ? m.price(s) : m.price); }, extra: s => mp(s) && mp(s).extra, per: s => mp(s) && mp(s).per, source: s => mp(s) && mp(s).source, source2: s => mp(s) && mp(s).source2, note: s => mp(s) ? mp(s).note : ['CHCA', 'CACH'].includes(s.from + s.to) ? 'We looked and found no published price for this route. Use the brief below to ask.' : 'We have not checked mover prices for this route yet. Use the brief below to ask.' }
   ];
 

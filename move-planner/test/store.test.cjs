@@ -60,3 +60,14 @@ test('guide pages match the rules and prices in the planner', () => {
   for (const f in out) assert.equal(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), out[f], f + ': run node build.cjs');
   for (const g of guides) assert.ok(!/undefined|null|NaN/.test(out[g.file + '.html']), g.file);
 });
+test('offers are kept with the journey; journeys saved before offers existed still load', () => {
+  const old = { v: 1, pets: [], journeys: [{ id: 'old1', v: v(), q: { mover: '900' }, pets: [], done: { '|Pet passport': true }, own: [], made: T }] }, o = S.clean(old).journeys[0];
+  assert.deepEqual([o.offers, o.q, o.done, o.made], [[], { mover: '900' }, { '|Pet passport': true }, T]);
+  const a = { name: 'Mover A', price: '1200,50', scope: 'Door to door', all: true }, j = jour({}, { offers: [a, { name: '', price: '' }, { name: '<b>', price: 5, scope: 'evil', all: 'x', more: 1 }, a] });
+  assert.deepEqual(j.offers, [a, { name: '<b>', price: '', scope: '', all: false }]); assert.deepEqual(S.cleanJourney(JSON.parse(JSON.stringify(j))), j);
+});
+test('every source shows its status in the same words', () => {
+  const V = require('../view.js'), t = Object.keys(D.sources).map(V.status);
+  for (const x of t) assert.match(x, /^(read \d+ \w+ \d{4}|page updated \d+ \w+ \d{4}|read as a copy without a date)$/);
+  const c = P.costs(P.answers(v({ from: 'DE' })), T, 'EUR'); for (const r of c.rows) for (const k of r.sources) assert.ok(V.lines(c, 'EUR').includes(V.cite(k)), r.id);
+});

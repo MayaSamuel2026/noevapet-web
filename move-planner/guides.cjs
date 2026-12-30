@@ -26,14 +26,14 @@ function costs(o, cur) {
 const facts = a => '<ul class="facts">' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>';
 const h2 = (t, x) => [t, x.replace(/^<p style="margin-top:12px">/, '<p>')];
 const p = (...a) => a.map(x => '<p>' + x + '</p>').join('');
-const src = (...k) => '<p class="small">Source' + (k.length > 1 ? 's' : '') + ': ' + k.map(link).join(', ') + '.</p>';
+const src = (...k) => '<p class="small">Source' + (k.length > 1 ? 's' : '') + ': ' + k.map(V.cite).join('; ') + '.</p>';
 const tbl = (head, rows) => '<table class="tb"><thead><tr>' + head.map(x => '<th scope="col">' + x + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map((c, n) => n ? '<td data-l="' + head[n] + '">' + c + '</td>' : '<th scope="row">' + c + '</th>').join('') + '</tr>').join('') + '</tbody></table>';
 const go = (f, t) => '<a href="' + f + '.html">' + t + '</a>';
 const free = l => names([...l].filter(c => D.countries.includes(c)));
 
 const costRoutes = [['DE', 'GB'], ['GB', 'DE'], ['GB', 'FR'], ['GB', 'ES'], ['GB', 'IT'], ['DE', 'FR'], ['DE', 'CH'], ['CH', 'GB'], ['US', 'GB'], ['US', 'DE'], ['US', 'FR'], ['US', 'ES'], ['US', 'AU'], ['GB', 'US'], ['GB', 'CA'], ['CA', 'DE'], ['GB', 'AU'], ['GB', 'NZ'], ['LK', 'GB'], ['LK', 'DE']];
 const near = x => { const r = n => n < 1000 ? Math.round(n / 10) * 10 : Math.round(n / 50) * 50; return { min: r(x.min), max: x.max === null ? null : r(x.max) }; };
-const show = t => t.key ? 'On request' : range(near(t), 'EUR');
+const show = t => t.key ? 'On request' : range(near(t), 'EUR') + (V.plus(t) ? '<span class="plus">' + V.plus(t) + '</span>' : '');
 const costTable = () => tbl(['Route', 'Doing it yourself', 'With a pet mover'], costRoutes.map(([from, to]) => { const t = P.costs(scenario({ from, to }), T, 'EUR').total; return ['<a href="plan.html#' + (from + '-' + to).toLowerCase() + '-dog">' + esc(nameOf(from)) + ' to ' + esc(nameOf(to)) + '</a>', show(t.diy), show(t.pro)]; }));
 
 const guides = [
@@ -77,7 +77,7 @@ const guides = [
   { file: 'pet-move-costs', short: 'What it costs', img: 'laptop', title: 'What does it cost to move a pet abroad?', sum: 'Twenty routes compared, and what each single item costs.',
     lead: 'Within Europe with your own car, a few hundred euros. On long flights with a pet mover, several thousand. Transport makes the difference. The vet and the papers are the smaller part.',
     next: ['pet-mover-or-diy', 'flying-with-a-pet', 'pet-travel-crate'],
-    parts: [h2('Twenty routes compared', p('For one adult dog that still needs its chip, vaccination and papers, in euro. By car we count 800 km one way. By air we count the crate and the pet’s ticket, not yours.') + costTable() + p('“On request” means that no company publishes a price for the transport. Costs that nobody publishes, such as tolls, are missing from the totals. Open a route to see which ones.')),
+    parts: [h2('Twenty routes compared', p('Known costs for one adult dog that still needs its chip, vaccination and papers, in euro. By car we count 800 km one way. By air we count the crate and the pet’s ticket, not yours.') + costTable() + p('“On request” means that no company publishes a price for the transport. Required costs without a published price come on top, and we count them under each figure. Tolls and handling charges may apply as well. Open a route to see which ones.')),
       h2('What the single items cost', tbl(['Item', 'Published price', 'Source'], [
         ['Microchip', '£22 to £26 in the UK, $45 to $65 in the USA', link('langford') + ', ' + link('starPt')],
         ['Rabies vaccination', '£40 to £80 in the UK, $20 to $50 in the USA', link('advance') + ', ' + link('starPt')],

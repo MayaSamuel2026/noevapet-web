@@ -47,10 +47,10 @@
       : ['review', 'Your plan is ready to check', 'It is a working plan, not an official clearance. Confirm it with the authority, your vet and the carrier.'];
     $('readiness').className = 'readiness ' + status[0]; $('readiness').innerHTML = '<strong>' + status[1] + '</strong><p>' + status[2] + '</p>';
     $('vt').textContent = v.title; $('vx').textContent = v.text;
-    $('save').disabled = $('copy').disabled = $('download-brief').disabled = !confirmed; $('quote-jump').hidden = !confirmed; $('unlock').hidden = $('unlock2').hidden = confirmed;
+    $('save').disabled = $('save-offers').disabled = $('copy').disabled = $('download-brief').disabled = !confirmed; $('quote-jump').hidden = !confirmed; $('unlock').hidden = $('unlock2').hidden = confirmed;
     const warn = same ? [] : stop.slice(), eu = !!rule && rule.set === 'eu';
     if (i.lived && !same && !stop.length) warn.push(eu ? ['Your pet has lived in another country. If that country is not on the EU’s list, your pet needs the rabies blood test even when you travel from a listed one. So we show no dates' + (rule.blood ? '.' : ', and the cost does not include that test.'), 'euReg'] : rule && rule.set === 'us' && i.species === 'dog' ? ['The USA looks at every country your dog was in during the past 6 months. One with a high rabies risk brings stricter rules, so we show no dates.', 'usLow'] : 'Your pet has lived in another country. The authority may apply that country’s rules or ask for a minimum stay, so we show no dates. Ask it in writing before you book.');
-    if (transit && !same && !stop.length) warn.push(eu ? ['Transit: the rules do not change if your pet stays in the vehicle or inside the international zone of the airport or port, and you sign a declaration that it had no contact with other animals. This matters for countries that are not on the EU’s list.', 'euReg'] : 'Transit: we do not check the countries on the way. Each can ask for its own papers, even for a change of plane. Ask the carrier and the authority there.');
+    if (transit && !same && !stop.length) warn.push(eu ? ['Transit: the rules do not change if your pet stays in the vehicle or inside the international zone of the airport or port, and you sign a declaration that it had no contact with other animals. This matters for countries that are not on the EU’s list. We do not check the countries on the way themselves. Each can ask for its own papers, so ask the carrier and the authority there.', 'euReg'] : 'Transit: we do not check the countries on the way. Each can ask for its own papers, even for a change of plane. Ask the carrier and the authority there.');
     if (i.pets > 1 && !stop.length && !same) warn.push('Several pets: these dates hold only if all of them have the same chip, vaccination and test dates. Otherwise the pet that is ready last decides. Save each one under My pets, and My journeys then gives every pet its own steps.');
     if (!stop.length && !same && rule) {
       if (rule.set === 'us' && i.species === 'dog' && !rule.blood) warn.push('This applies only if your dog has not been in a country with a high rabies risk in the past 6 months. Stricter rules apply otherwise.');
@@ -61,8 +61,8 @@
       if (i.route === 'gb-ca' || (fl && /Air Canada/.test(fl.airline))) {
         const md = (i.arrival || '').slice(5), winter = md >= '11-01' || (md && md <= '03-31');
         if (i.size === 'hold' && !i.snub && (md >= '12-18' || (md && md <= '01-04'))) warn.push('Air Canada takes no pets in the hold from 18 December to 4 January. Choose another date.');
-        else if (i.size === 'hold' && winter) warn.push('From November to March Air Canada does not take pets under 4.5 kg in the hold, and some of its aircraft take none.');
-        if (i.size === 'hold' && ['GR', 'IT'].some(c => c === i.from || c === i.to) && md >= '07-01' && md <= '08-31') warn.push('Air Canada takes no pets in the hold to or from ' + nameOf(i.from === 'CA' ? i.to : i.from) + ' in July and August.');
+        else if (i.size === 'hold' && !i.snub && winter) warn.push('From November to March Air Canada does not take pets under 4.5 kg in the hold, and some of its aircraft take none.');
+        if (i.size === 'hold' && !i.snub && ['GR', 'IT'].some(c => c === i.from || c === i.to) && md >= '07-01' && md <= '08-31') warn.push('Air Canada takes no pets in the hold to or from ' + nameOf(i.from === 'CA' ? i.to : i.from) + ' in July and August.');
       }
       if (south && rule.group === 1) warn.push('This applies only to pets that have lived there long enough. Other rules apply if yours arrived recently from another country.');
       if (south && rule.group === 3) warn.push('With all waiting times your pet will be about 9 months old or more on arrival.');
@@ -73,7 +73,7 @@
       if (rule.set === 'ca' && i.age !== 'adult') warn.push('Dogs under 8 months that travel without their owner need an extra vet certificate for Canada.');
       if (i.snub && i.route !== 'gb-ca') warn.push('Many carriers limit short-nosed breeds, and flying is riskier for them. Ask your vet and the carrier first.');
     }
-    $('vb').innerHTML = warn.map(t => '<p>' + (Array.isArray(t) ? esc(t[0]) + ' ' + link(t[1]) + '.' : esc(t)) + '</p>').join('') + (f.cover !== 'open' && f.cover !== 'refused' ? '' : au ? '<p>Start with the official page: <a href="' + esc(au[1]) + '">' + esc(au[0]) + '</a>. ' + esc(au[2]) + '</p>' : '<p>We have no confirmed official page for this country yet. Ask its embassy or its animal health authority for the import rules in writing.</p>');
+    $('vb').innerHTML = warn.map(t => '<p>' + (Array.isArray(t) ? esc(t[0]) + ' ' + V.cite(t[1]) + '.' : esc(t)) + '</p>').join('') + (f.cover !== 'open' && f.cover !== 'refused' ? '' : au ? '<p>Start with the official page: <a href="' + esc(au[1]) + '">' + esc(au[0]) + '</a>. ' + esc(au[2]) + '</p>' : '<p>We have no confirmed official page for this country yet. Ask its embassy or its animal health authority for the import rules in writing.</p>');
     ['rabiesDate', 'bloodDate', 'arrival'].forEach(k => { $(k + '-w').textContent = $(k).value ? 'That is ' + day($(k).value) : ''; });
     assumed(i, show);
     const off = same || !!stop.length;
@@ -85,10 +85,11 @@
     else w.innerHTML = '<span>' + (confirmed || f.rabiesOk ? 'Earliest arrival by the rules' : 'Earliest arrival if you start from zero today') + '</span><b>' + day(d.earliest) + '</b><p>' + (d.arrival === null ? 'Vet and booking times come on top. ' + use : d.feasible ? 'Your planned date, ' + day(d.arrival) + ', works on paper. Vet and booking times come on top.' : 'Your planned date, ' + day(d.arrival) + ', is too early for ' + (rule.set === 'nz' && d.arrival < '2027-04-01' ? 'the new rules.' : 'the rules.')) + '</p>';
     const c = P.costs(i, today, cur, own(i.pair));
     $('cmp').textContent = V.compare(c, cur); $('cards').innerHTML = V.cards(c, i, cur);
-    ['diy', 'pro'].forEach(k => { const t = c.total[k]; $('s-' + k).textContent = t.key ? 'Ask for a price' : range(t, cur); });
+    ['diy', 'pro'].forEach(k => { const t = c.total[k]; $('s-' + k).textContent = t.key ? 'Ask for a price' : range(t, cur); $('o-' + k).textContent = V.plus(t); });
+    $('fill').hidden = !c.rows.some(x => x.kind === 'missing');
     if (!keepInputs) $('items').innerHTML = V.lines(c, cur, quoteField(i, cur));
     else c.rows.forEach(x => { const a = $('a-' + x.id); if (a) { a.textContent = x.kind === 'missing' ? 'Ask' : range(x, cur); a.className = 'amt' + (x.kind === 'missing' ? ' none' : ''); } });
-    $('fx').textContent = 'Converted at European Central Bank rates of ' + day(D.rates.date) + '. Type a quote you received into a line, and both totals change. Enter the total for all pets.';
+    $('fx').textContent = 'Converted at European Central Bank rates of ' + day(D.rates.date) + '. Type a price you received into a line, and the totals change. Enter the total for all pets.';
     $('dh').textContent = d.known ? 'Your dates' : 'Your steps';
     $('steps').innerHTML = d.feasible || !d.known ? P.steps(i, today).map(s => '<li' + (s.done ? ' class="done"' : '') + '><span class="d">' + (s.done ? 'Done' : !s.to ? 'Date to confirm' : s.from && s.from !== s.to ? day(s.from) + ' to ' + day(s.to) : s.from ? day(s.to) : s.to < today ? 'Now, already late' : 'By ' + day(s.to)) + '</span><div><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p><p class="small">' + V.cite(s.source) + '</p></div></li>').join('')
       : '<li><span class="d">No plan yet</span><p>Choose an arrival on or after ' + day(d.earliest) + ' and the deadlines appear here. ' + use + '</p></li>';
@@ -100,9 +101,9 @@
   }
 
   $('srcn').textContent = 'All ' + Object.keys(D.sources).length + ' sources, with the date we read them';
-  $('src').innerHTML = Object.keys(D.sources).map(k => '<li>' + link(k) + '<br><span class="small">' + (D.sources[k].official ? 'Official. ' : '') + (D.sources[k].updated ? 'Page updated ' + day(D.sources[k].updated) : D.sources[k].read ? 'Page copy from ' + day(D.sources[k].read) : 'Page copy without a date') + '</span></li>').join('');
+  $('src').innerHTML = Object.keys(D.sources).map(k => '<li>' + link(k) + '<br><span class="small">' + (D.sources[k].official ? 'Official source, ' : 'Not an official source, ') + V.status(k) + '</span></li>').join('');
 
-  // Written offers side by side. They stay on the page and are not saved.
+  // Written offers side by side. They are kept only when the visitor saves the journey.
   const offers = $('offer-rows');
   offers.innerHTML = [1, 2, 3].map(n => '<div class="offer"><label class="x">Company ' + n + '<input class="o-name" maxlength="70" autocomplete="off"></label><label class="x">Total price<input class="o-price" inputmode="decimal"></label><label class="x">What it covers<select class="o-scope"><option value="">Choose</option><option>Door to door</option><option>Transport only</option><option value="other">Something else</option></select></label><label class="offer-check"><input class="o-all" type="checkbox">Same services, all known charges included</label></div>').join('');
   function compareOffers() {
@@ -110,6 +111,8 @@
     const ok = a.every(x => x.scope && x.scope !== 'other' && x.scope === a[0].scope && x.all), low = a.reduce((x, y) => !x || y.n < x.n ? y : x, null);
     $('offer-summary').textContent = a.length < 2 ? 'Enter at least two written offers.' : !ok ? 'These offers cannot be compared yet. Check that they cover the same services and all charges.' : 'Lowest total: ' + low.name + ', ' + money(low.n, $('cur').value) + '. Look at the licence, insurance, experience and terms as well.';
   }
+  const offerList = () => [...offers.children].map(e => ({ name: e.querySelector('.o-name').value.trim(), price: e.querySelector('.o-price').value.trim(), scope: e.querySelector('.o-scope').value, all: e.querySelector('.o-all').checked }));
+  const putOffers = a => { [...offers.children].forEach((e, n) => { const o = a[n] || { name: '', price: '', scope: '', all: false }; e.querySelector('.o-name').value = o.name; e.querySelector('.o-price').value = o.price; e.querySelector('.o-scope').value = o.scope; e.querySelector('.o-all').checked = o.all; }); compareOffers(); };
   const clearOffers = all => { offers.querySelectorAll(all ? 'input,select' : '.o-price').forEach(x => x.type === 'checkbox' ? x.checked = false : x.value = ''); compareOffers(); };
   offers.addEventListener('input', compareOffers); offers.addEventListener('change', compareOffers); compareOffers();
   $('download-brief').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('brief').value], { type: 'text/plain;charset=utf-8' })); a.download = 'noevapet-quote-request.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); });
@@ -118,7 +121,7 @@
     // A changed answer has to be confirmed again.
     if (e.id === 'species' || (e.closest('#s2') && e.id !== 'petConfirmed')) $('petConfirmed').checked = false;
     if (e.closest('#s1') || (e.closest('#s3') && e.id !== 'tripConfirmed')) $('tripConfirmed').checked = false;
-    if (e.id === 'cur') { quotes = {}; clearOffers(); } // figures typed in another currency would be wrong
+    if (e.id === 'cur') { const typed = offerList().some(o => o.price) || Object.values(quotes[lastPair] || {}).some(Boolean); quotes = {}; clearOffers(); $('offer-msg').textContent = $('cur-msg').textContent = typed ? 'Your own prices were cleared, because they were in another currency.' + (journeyId ? ' The saved journey keeps them until you save again.' : '') : ''; } // figures typed in another currency would be wrong
     if (['species', 'chip', 'rabies', 'rabiesDate', 'blood', 'bloodDate', 'passport', 'snub', 'banned'].includes(e.id) && petId) { petId = ''; $('saved').value = ''; } // no longer what the record says
     const pair = $('from').value + '-' + $('to').value;
     if (pair !== lastPair) { lastPair = pair; $('petConfirmed').checked = false; clearOffers(true); if ($('cur').value !== currency()) { $('cur').value = currency(); quotes = {}; } }
@@ -148,13 +151,16 @@
   $('saved').innerHTML = '<option value="">No, enter it here</option>' + store.pets.map(p => '<option value="' + p.id + '">' + esc(petName(p)) + '</option>').join('');
   const usePet = id => { const p = store.pets.find(x => x.id === id); petId = p ? id : ''; $('saved').value = petId; if (p) put(Object.assign(S.formOf(p, today, $('arrival').value), { pets: '1', breed: p.breed, weight: /^\d+(\.\d+)?$/.test(p.weight) ? p.weight : '', crate: p.crate, petConfirmed: false })); };
   $('saved').addEventListener('change', e => { usePet(e.target.value); draw(); });
-  $('save').addEventListener('click', () => {
+  const say = html => { $('saved-msg').innerHTML = $('offer-msg').innerHTML = html; };
+  const saveJourney = () => {
     const d = S.load(), old = d.journeys.find(j => j.id === journeyId), id = old ? old.id : S.newId(), v = form(), moved = old && (old.v.from !== v.from || old.v.to !== v.to);
-    const j = S.cleanJourney({ id, v, q: quotes[lastPair], pets: old && old.pets.length > 1 ? [...new Set([...old.pets, petId].filter(Boolean))].slice(0, 5) : petId ? [petId] : [], done: moved ? {} : old && old.done, own: old && old.own, made: old && !moved && old.v.arrival === v.arrival ? old.made : today });
+    const j = S.cleanJourney({ id, v, q: quotes[lastPair], offers: offerList(), pets: old && old.pets.length > 1 ? [...new Set([...old.pets, petId].filter(Boolean))].slice(0, 5) : petId ? [petId] : [], done: moved ? {} : old && old.done, own: old && old.own, made: old && !moved && old.v.arrival === v.arrival ? old.made : today });
     if (old) d.journeys[d.journeys.indexOf(old)] = j; else d.journeys.push(j);
-    if (S.save(d)) { journeyId = id; $('save').textContent = 'Save changes'; $('saved-msg').innerHTML = 'Saved in this browser. <a href="my-journeys.html">Open My journeys</a>'; }
-    else $('saved-msg').textContent = 'This browser does not allow saving, so nothing was kept.';
-  });
+    if (S.save(d)) { journeyId = id; $('save').textContent = 'Save changes'; say('Saved in this browser. <a href="my-journeys.html">Open My journeys</a>'); }
+    else say('This browser does not allow saving, so nothing was kept.');
+  };
+  ['save', 'save-offers'].forEach(k => $(k).addEventListener('click', saveJourney));
+  $('fill').addEventListener('click', () => { const d = document.querySelector('#costs details'); d.open = true; const e = $('items').querySelector('.amt.none + input'); if (e) { e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); } });
   // Links from guides (#de-gb-dog), saved pets (#pet-id) and journeys (#journey-id).
   let toMover = false;
   function arrive() {
@@ -162,16 +168,16 @@
     if (k && k[1] === 'pet' && store.pets.some(p => p.id === k[2])) { usePet(k[2]); seen.add(2); }
     else if (k && k[1] === 'journey') {
       const j = store.journeys.find(x => x.id === k[2]); if (!j) return;
-      put(j.v); quotes = { [lastPair]: Object.assign({}, j.q) }; journeyId = j.id; seen = new Set([2, 3]); $('save').textContent = 'Save changes';
+      put(j.v); quotes = { [lastPair]: Object.assign({}, j.q) }; putOffers(j.offers); journeyId = j.id; seen = new Set([2, 3]); $('save').textContent = 'Save changes';
       if (j.pets.length === 1) usePet(j.pets[0]); else if (j.pets.length) $('pets').value = String(j.pets.length);
-    } else if (m && [m[1], m[2]].every(c => D.countries.includes(c.toUpperCase()))) { put({ from: m[1].toUpperCase(), to: m[2].toUpperCase(), species: m[3] || 'dog', petConfirmed: false, tripConfirmed: false }); toMover = !!m[4]; $('cur').value = currency(); quotes = {}; }
+    } else if (m && [m[1], m[2]].every(c => D.countries.includes(c.toUpperCase()))) { put({ from: m[1].toUpperCase(), to: m[2].toUpperCase(), species: m[3] || 'dog', petConfirmed: false, tripConfirmed: false }); toMover = !!m[4]; $('cur').value = currency(); quotes = {}; putOffers([]); }
   }
   addEventListener('hashchange', () => { arrive(); draw(); jump(); });
 
   // Keeps answers when a new draft version loads in an open page.
   const hot = window.claude && window.claude.hot;
-  const start = s => { if (s && s.v) { put(s.v); quotes = s.q || {}; seen = new Set(s.seen || []); petId = s.pet || ''; $('saved').value = petId; journeyId = s.journey || ''; goTo(s.step || 1); } else draw(); };
+  const start = s => { if (s && s.v) { put(s.v); quotes = s.q || {}; putOffers(s.offers || []); seen = new Set(s.seen || []); petId = s.pet || ''; $('saved').value = petId; journeyId = s.journey || ''; goTo(s.step || 1); } else draw(); };
   const jump = () => { if (toMover && !$('plan').hidden) $('quotes').scrollIntoView(); toMover = false; };
   arrive(); goTo(1); jump();
-  if (hot) { hot.snapshot(() => ({ v: form(), q: quotes, step, seen: [...seen], pet: petId, journey: journeyId })); hot.ready ? hot.ready(start) : start(hot.data); }
+  if (hot) { hot.snapshot(() => ({ v: form(), q: quotes, offers: offerList(), step, seen: [...seen], pet: petId, journey: journeyId })); hot.ready ? hot.ready(start) : start(hot.data); }
 }
