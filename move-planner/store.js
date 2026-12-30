@@ -11,7 +11,7 @@
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   // Only known fields of the right kind pass, because a backup file can hold anything.
-  const PET = { name: 40, breed: 60, weight: 20, chipNo: 30, vet: 200, notes: 600 };
+  const PET = { name: 40, breed: 60, weight: 20, chipNo: 30, vet: 200, notes: 600, crate: 80 };
   const PET_DATES = ['dob', 'chipDate', 'rabiesDate', 'rabiesUntil', 'bloodDate'];
   const FORM = { species: ['dog', 'cat'], pets: ['1', '2', '3', '4', '5'], age: ['adult', 'm7', 'm6', 'm3', 'young'], chip: ['yes', 'no'], rabies: ['yes', 'no'], passport: ['yes', 'no'], drive: ['anyway', 'for', 'no'], size: ['hold', 'cabin', 'cargo'], blood: ['no', 'yes'], cur: ['EUR', 'GBP', 'CAD', 'USD', 'CHF', 'AUD', 'NZD'] };
   const text = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', date = x => P.parse(x) === null ? '' : x, pick = (x, l) => l.includes(x) ? x : l[0];
@@ -27,9 +27,10 @@
     if (!c(s.from) || !c(s.to)) return null;
     v.from = s.from; v.to = s.to;
     for (const k in FORM) v[k] = pick(s[k], FORM[k]);
-    v.km = /^\d{1,4}$/.test(s.km) ? s.km : '800';
+    v.km = /^\d{1,4}$/.test(s.km) ? s.km : '';
     ['arrival', 'rabiesDate', 'bloodDate'].forEach(k => { v[k] = date(s[k]); });
-    ['snub', 'banned', 'apart', 'ownership'].forEach(k => { v[k] = s[k] === true; });
+    ['snub', 'banned', 'apart', 'ownership', 'petConfirmed', 'tripConfirmed', 'thirdCountry'].forEach(k => { v[k] = s[k] === true; });
+    for (const k of ['pickup', 'delivery', 'transit', 'breed', 'weight', 'crate', 'preference', 'flexibility']) v[k] = text(s[k], k === 'transit' ? 160 : 100);
     const pairs = (o, ok) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(e => ok(e[1])).slice(0, 200).map(e => [e[0].slice(0, 120), typeof e[1] === 'string' ? e[1].slice(0, 20) : true]));
     return { id: id(j.id), v, q: pairs(j.q, x => typeof x === 'string'), pets: (Array.isArray(j.pets) ? j.pets : []).filter(x => typeof x === 'string').slice(0, 5), done: pairs(j.done, x => x === true),
       own: list(j.own).slice(0, 50).map(t => ({ id: id(t.id), t: text(t.t, 120), d: date(t.d), done: t.done === true })).filter(t => t.t), made: date(j.made) || today() };

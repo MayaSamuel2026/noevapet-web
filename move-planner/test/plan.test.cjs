@@ -14,18 +14,18 @@ test('a vaccination given before the chip, or without a date, does not count', (
   assert.equal(P.facts(s({ rabiesDate: '2027-01-05' }), T).rabiesOk, false);
 });
 test('Sri Lanka from zero: 30 days, then 3 months', () => {
-  assert.equal(P.dates(s({ from: 'LK', to: 'GB', rabies: false }), T).earliest, '2027-04-28');
+  assert.equal(P.dates(s({ from: 'LK', to: 'GB', rabies: false }), T).earliest, '2027-04-29');
 });
 test('Sri Lanka: a blood sample taken too early must be repeated', () => {
   const early = s({ from: 'LK', to: 'GB', rabiesDate: '2026-11-01', blood: true, bloodDate: '2026-11-20' });
   assert.equal(P.facts(early, T).bloodOk, false);
   const ok = s({ from: 'LK', to: 'GB', rabiesDate: '2026-10-01', blood: true, bloodDate: '2026-11-05' });
-  assert.equal(P.dates(ok, T).earliest, '2027-02-05');
+  assert.equal(P.dates(ok, T).earliest, '2027-02-06');
 });
 test('latest sample date always leaves 3 months, including month ends', () => {
   for (const a of ['2027-02-28', '2027-03-01', '2027-05-31', '2028-02-29']) {
     const d = P.latestSample(a);
-    assert.ok(P.addMonths(d, 3) <= a && P.addDays(d, 90) <= a, a); const n = P.addDays(d, 1); assert.ok(P.addMonths(n, 3) > a || P.addDays(n, 90) > a, a);
+    assert.ok(P.addMonths(d, 3) < a && P.addDays(d, 90) < a, a); const n = P.addDays(d, 1); assert.ok(P.addMonths(n, 3) >= a || P.addDays(n, 90) >= a, a);
   }
 });
 test('arrival before the earliest date is not feasible', () => {
@@ -84,14 +84,14 @@ test('unchecked destination: no rules, no dates, no published price', () => {
 });
 test('Switzerland from a high-risk country: 30 days, then 3 months, no pets under 7 months', () => {
   const o = s({ from: 'LK', to: 'CH', rabies: false });
-  assert.equal(P.dates(o, T).earliest, '2027-04-28');
+  assert.equal(P.dates(o, T).earliest, '2027-04-29');
   const st = P.steps(Object.assign({}, o, { arrival: '2027-09-01' }), T);
   assert.equal(st.find(x => /^Swiss import permit/.test(x.title)).to, '2027-08-11'); assert.equal(st[st.length - 1].to, '2027-09-11');
   assert.equal(P.verdict(Object.assign({}, o, { age: 'm6' }), T).level, 'stop');
 });
 test('EU from an unlisted country: 30 days, then 90 days and 3 months', () => {
   const e = P.dates(s({ from: 'IN', to: 'DE', rabies: false }), T).earliest;
-  assert.equal(e, '2027-04-28'); assert.ok(e >= P.addDays('2027-01-28', 90));
+  assert.equal(e, '2027-04-29'); assert.ok(e > P.addDays('2027-01-28', 90));
 });
 test('every pair of countries works and only names known sources', () => {
   for (const from of D.countries) for (const to of D.countries) for (const species of ['dog', 'cat']) {
@@ -178,4 +178,20 @@ test('inside the European mainland you simply drive', () => {
   const o = s({ from: 'DE', to: 'FR', driving: true, canDrive: true }), ids = P.costs(o, T, 'EUR').rows.map(r => r.id);
   assert.equal(P.verdict(o, T).level, 'yes'); assert.ok(ids.includes('fuel') && !ids.includes('petfare') && !ids.includes('crate'));
   assert.ok(!P.costs(Object.assign({}, o, { canDrive: false }), T, 'EUR').rows.some(r => r.id === 'fuel'));
+});
+
+test('the EU certificate is never signed before the blood sample is 90 days old', () => {
+  const o = s({ from: 'LK', to: 'DE', rabiesDate: '2026-10-01', blood: true, bloodDate: '2026-11-05' }), cert = a => P.steps(Object.assign({}, o, { arrival: a }), T).find(x => /^EU animal/.test(x.title));
+  assert.equal(P.dates(o, T).earliest, '2027-02-06'); assert.deepEqual([cert('2027-02-06').from, cert('2027-02-06').to], ['2027-02-05', '2027-02-05']);
+  assert.deepEqual([cert('2027-02-10').from, cert('2027-02-10').to], ['2027-02-05', '2027-02-09']); assert.equal(cert('2027-06-20').from, '2027-06-10');
+  for (const from of ['LK', 'IN']) for (const to of ['DE', 'IE', 'GB']) for (const arrival of ['2027-05-31', '2027-07-01', '2028-02-29']) {
+    const st = P.steps(s({ from, to, rabies: false, passport: false, arrival }), T), c = st.find(x => /health certificate$/.test(x.title)), b = st.find(x => x.title === 'Rabies blood test');
+    assert.ok(P.addDays(b.to, 90) <= c.from && c.from <= c.to && c.to < arrival, from + to + arrival);
+  }
+});
+test('a pet that lived in another country gets no dates, on any route', () => {
+  for (const [from, to] of [['DE', 'GB'], ['US', 'DE'], ['LK', 'CH'], ['GB', 'US'], ['GB', 'AU'], ['SG', 'NZ'], ['NZ', 'AU'], ['GB', 'CA'], ['DE', 'LK']]) {
+    const o = s({ from, to, lived: true }); assert.equal(P.dates(o, T).known, false, from + to); assert.ok(P.steps(o, T).every(x => x.done || !x.to), from + to);
+  }
+  assert.equal(P.answers({ from: 'DE', to: 'GB', species: 'dog', thirdCountry: true }).lived, true);
 });

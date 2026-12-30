@@ -9,14 +9,15 @@ function timing(s, i) {
   const r = P.ruleFor(i.from, i.to, i.species), n = d => Math.round((P.parse(A) - P.parse(d)) / 864e5);
   if (!s.to) return 'Ask for the timing';
   if (r.blood && ['gb', 'eu', 'ch'].includes(r.set)) { // counted in months, not days
-    if (s.title === 'Rabies blood test') return 'At least 3 months before arrival';
+    if (s.title === 'Rabies blood test') return r.set === 'gb' ? 'At least 3 months before you travel' : 'At least 3 months before the certificate';
+    if (/health certificate$/.test(s.title) && s.to) return 'In the last 10 days, once the blood sample is old enough';
     if (/^Microchip/.test(s.title)) return 'At least 30 days before the blood test';
   }
   if (s.title === 'Rabies blood test') return 'At least ' + n(s.to) + ' days before arrival';
   if (s.from && s.from !== s.to) return n(s.to) ? n(s.from) + ' to ' + n(s.to) + ' days before arrival' : n(s.to) < 0 ? 'After arrival' : 'In the last ' + n(s.from) + ' days';
   return n(s.to) === 0 ? 'On arrival' : 'At least ' + n(s.to) + (n(s.to) === 1 ? ' day' : ' days') + ' before arrival';
 }
-const steps = o => { const i = scenario(o); return '<ol class="steps">' + P.steps(i, T).map(s => '<li><span class="d">' + (P.parse(s.to) > P.parse(A) ? 'Within 10 days after arrival' : timing(s, i)) + '</span><div><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p><p class="small">' + link(s.source) + '</p></div></li>').join('') + '</ol>'; };
+const steps = o => { const i = scenario(o); return '<ol class="steps">' + P.steps(i, T).map(s => '<li><span class="d">' + (P.parse(s.to) > P.parse(A) ? 'Within 10 days after arrival' : timing(s, i)) + '</span><div><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p><p class="small">' + V.cite(s.source) + '</p></div></li>').join('') + '</ol>'; };
 function costs(o, cur) {
   const i = scenario(o), c = P.costs(i, T, cur);
   return '<p>For one adult ' + i.species + ' that still needs its chip, vaccination and papers' + (D.road(i.from, i.to) || D.land(i.from, i.to) ? ', with 800 km by car, one way' : '') + '. ' + V.compare(c, cur) + '</p>' + V.cards(c, i, cur) +
@@ -167,7 +168,7 @@ const guides = [
       h2('From a country with a higher risk', p('Here from Sri Lanka. The same steps apply from India, for example.') + steps({ from: 'LK', to: 'DE' })),
       h2('Which countries need no blood test', p('Pets with a pet passport from: ' + esc(names([...D.passport].filter(c => D.countries.includes(c)))) + '.', 'Also pets from: ' + esc(free([...D.euListed].filter(c => !D.passport.has(c)))) + '.') + src('euList')),
       h2('What it costs from the USA', costs({ from: 'US', to: 'DE' }, 'EUR')),
-      h2('Good to know', facts(['Enter through an airport or border crossing that is listed as a travellers’ point of entry.', 'You sign a written declaration that the pet is not being sold, and travel within 5 days of it.', 'National breed rules apply on top. Germany, France and Denmark, among others, restrict certain dogs, so ask before you move.', 'New EU rules took effect in 2026. Older guides on the web may still show the previous forms. ' + link('euEntry') + '.']))] },
+      h2('Good to know', facts(['Enter through an airport or border crossing that is listed as a travellers’ point of entry.', 'You sign a written declaration that the pet is not being sold, and travel within 5 days of it.', 'National breed rules apply on top. Germany, France and Denmark, among others, restrict certain dogs, so ask before you move.', 'Has your pet lived in a country that is not on the EU’s list? Then it needs the blood test even if you travel from a listed one. Passing through is allowed if the pet stays in the vehicle or in the international zone of the airport and you sign a declaration. ' + link('euReg') + '.', 'New EU rules took effect in 2026. Older guides on the web may still show the previous forms. ' + link('euEntry') + '.']))] },
   { file: 'pet-move-uk-to-eu', short: 'UK to the EU', hash: 'gb-fr-dog', img: 'home', title: 'Moving from the UK to the EU with a dog or cat', sum: 'An animal health certificate, three weeks of preparation and a place in the tunnel or on the ferry.',
     lead: 'Pet passports issued in Great Britain no longer count. You need an animal health certificate from an official vet, issued in the last 10 days before you enter the EU. With your own car this is a move you can do yourself.',
     facts: [['Start at least', '22 days ahead'], ['Certificate', '£110 to £384'], ['Valid', '10 days to enter the EU'], ['Pet place on Le Shuttle', '£24 each way']],
@@ -200,12 +201,34 @@ const guides = [
     parts: [h2('From the UK, Germany, Canada or the USA', steps({ from: 'GB', to: 'NZ' })), h2('What it costs from the UK', costs({ from: 'GB', to: 'NZ' }, 'NZD')),
       h2('Which countries are accepted', '<h3>No rabies vaccination asked for</h3>' + p(esc(names([...D.nzGroup[1], ...D.nzGroup[2]].filter(c => D.countries.includes(c)))) + '.') + '<h3>Rabies vaccination and blood test</h3>' + p(esc(names([...D.nzGroup[3]].filter(c => D.countries.includes(c)))) + '.') + src('nzList')),
       h2('From a country that is not listed', p('Pets from countries such as Sri Lanka and India cannot come directly. The usual way is to live with your pet in an approved country first, for at least six months.') + src('nzIhs')),
-      h2('Good to know', facts(['The new import standard applies to all arrivals from 1 April 2027. This guide follows it.', 'Only a few private facilities offer quarantine, and places fill up. Book as soon as you have a date. ' + link('nzSites') + '.', 'The facilities’ prices are not in the totals above, because we have not found published ones for all of them.', 'With all waiting times a young pet will be about 9 months old or more on arrival.', 'Pets fly as manifest cargo, so ask a mover for that part.']))] }
+      h2('Good to know', facts(['Pets that arrive from 1 April 2027 must meet the new rules of 2026, and this guide follows them. Until 31 March 2027 New Zealand also accepts pets prepared under the rules of 2021. ' + link('nzChange') + '.', 'Only a few private facilities offer quarantine, and places fill up. Book as soon as you have a date. ' + link('nzSites') + '.', 'The facilities’ prices are not in the totals above, because we have not found published ones for all of them.', 'With all waiting times a young pet will be about 9 months old or more on arrival.', 'Pets fly as manifest cargo, so ask a mover for that part.']))] },
+  { file: 'pet-move-germany-to-switzerland', short: 'Germany to Switzerland', hash: 'de-ch-dog', img: 'home', title: 'Moving from Germany to Switzerland with a dog or cat', sum: 'A short drive with a pet passport. Customs, breed rules and the dog register need more thought.',
+    lead: 'With a pet passport and a valid rabies vaccination this is one of the easier moves. You can drive yourself. Plan the customs declaration, check the breed rules of your new canton and take a dog to a Swiss vet soon after you arrive.',
+    facts: [['Start at least', '22 days ahead'], ['Blood test', 'Not needed'], ['Paper', 'EU pet passport'], ['After arrival', 'Dog to a vet within 10 days']],
+    next: ['bring-pet-to-switzerland', 'pet-travel-checklist', 'pet-mover-or-diy'],
+    parts: [h2('Steps and dates', steps({ from: 'DE', to: 'CH' })), h2('What it costs', costs({ from: 'DE', to: 'CH' }, 'EUR')),
+      h2('At the border', p('Cross where customs staff are on duty, during opening hours, and declare your pet in person. The declaration box and the app are not allowed for animals.', 'Your pet is free of duty as part of your household move, for which you use form 18.44. Otherwise 8.1% VAT is due if it is worth more than CHF 150.') + src('chCustoms')),
+      h2('After you arrive', facts(['Take your dog to a Swiss vet within 10 days. The vet registers it in the AMICUS database. ' + link('chDogs') + '.', 'Register the dog with your municipality too. The dog tax is roughly CHF 100 to 200 a year. ' + link('chTax') + '.', 'Most cantons have their own rules for certain breeds. Ask the cantonal veterinary office before you sign a lease.']))] },
+  { file: 'bring-pet-to-canada', short: 'To Canada', hash: 'de-ca-dog', img: 'laptop', title: 'Bringing a dog or cat to Canada', sum: 'A rabies certificate is the main paper. The place on the plane takes the most planning.',
+    lead: 'Canada asks for proof of a valid rabies vaccination and sets no waiting time for ordinary family pets. The airline is the harder part: ask for a pet place before you book your own ticket.',
+    facts: [['Waiting time', 'None set by Canada'], ['Blood test', 'Not needed'], ['Main paper', 'Rabies certificate in English or French'], ['At the border', 'Inspection with a fee']],
+    next: ['pet-move-uk-to-canada', 'flying-with-a-pet', 'pet-travel-crate'],
+    parts: [h2('Steps and dates', p('Here from Germany.') + steps({ from: 'DE', to: 'CA' })), h2('What it costs from Germany', costs({ from: 'DE', to: 'CA' }, 'CAD')),
+      h2('Check your own case', p('Canada’s rules depend on the age of the pet, the country it comes from, and whether you travel together. The food inspection agency has an online tool that asks these questions and shows the rules for your answers.') + src('cfiaTool', 'cfia')),
+      h2('Good to know', facts(['Dogs under 8 months that travel without their owner need an extra vet certificate.', 'Dogs for sale, adoption, breeding or shows count as commercial, with other rules.', 'Provinces and towns can have their own rules for breeds, licences and vaccinations.', 'Moving from the UK? See ' + go('pet-move-uk-to-canada', 'the route in detail') + '.']))] },
+  { file: 'bring-pet-to-sri-lanka', short: 'To Sri Lanka', hash: 'de-lk-dog', img: 'photo', title: 'Bringing a dog or cat to Sri Lanka', sum: 'Get written permission first. The rules changed in 2026 and some official pages still show the old ones.',
+    lead: 'Ask Sri Lanka’s animal health department for written permission before you book anything. The rules changed in 2026 and official pages disagree, so this guide shows the main steps without dates.',
+    facts: [['First step', 'Written permission'], ['Certificate', 'Within 10 days before export'], ['Quarantine', 'At least 30 days by law'], ['Dogs', 'Extra blood tests']],
+    next: ['pet-travel-documents', 'pet-mover-or-diy', 'pet-travel-checklist'],
+    parts: [h2('The main steps for a dog', steps({ from: 'DE', to: 'LK' })),
+      h2('What to ask the department', facts(['Which conditions apply now to your pet, coming from your country?', 'Do any countries on the way change them?', 'Can your pet spend the quarantine at home?', 'Which blood tests are needed, and how old may the results be?', 'How long does the permission take, and how long is it valid?']) + src('daphIn', 'lkClear', 'lkQuar')),
+      h2('What it costs', p('We found no published price for the transport to Sri Lanka. Send the same request to several movers and ask each for one written total with transport, crate, papers, permits, handling, customs and taxes. The planner writes that request for you.')),
+      h2('Leaving again later', p('Moving on to the UK, the EU or Switzerland needs a rabies blood test and about four months. Australia and New Zealand accept no pets directly from Sri Lanka. If you may move on, plan the test early.') + p(go('pet-move-sri-lanka-to-uk', 'Sri Lanka to the UK, step by step') + '.'))] }
 ];
 const groups = [
   ['Costs and decisions', 'What you pay, and who does the work.', ['pet-move-costs', 'pet-mover-or-diy']],
   ['Prepare the trip', 'Flights, crates, papers and the day of travel.', ['flying-with-a-pet', 'pet-travel-crate', 'pet-travel-documents', 'pet-travel-checklist', 'rabies-blood-test-countries']],
-  ['Entry rules by destination', 'What the country you move to asks for.', ['bring-pet-to-eu', 'bring-pet-to-switzerland', 'bring-dog-to-usa', 'bring-pet-to-australia', 'bring-pet-to-new-zealand']],
-  ['Popular routes, step by step', 'Dates, papers and full costs for one route.', ['pet-move-germany-to-uk', 'pet-move-uk-to-eu', 'pet-move-usa-to-uk', 'pet-move-usa-to-germany', 'pet-move-uk-to-canada', 'pet-move-sri-lanka-to-uk']]
+  ['Entry rules by destination', 'What the country you move to asks for.', ['bring-pet-to-eu', 'bring-pet-to-switzerland', 'bring-dog-to-usa', 'bring-pet-to-canada', 'bring-pet-to-australia', 'bring-pet-to-new-zealand', 'bring-pet-to-sri-lanka']],
+  ['Popular routes, step by step', 'Dates, papers and full costs for one route.', ['pet-move-germany-to-uk', 'pet-move-germany-to-switzerland', 'pet-move-uk-to-eu', 'pet-move-usa-to-uk', 'pet-move-usa-to-germany', 'pet-move-uk-to-canada', 'pet-move-sri-lanka-to-uk']]
 ];
 module.exports = { guides, groups, scenario, costRoutes, T };

@@ -14,7 +14,8 @@
 
   // Days and months both count: the EU asks for 90 days before the certificate, Great Britain and Your Europe for 3 months.
   const afterSample = d => later(addMonths(d, 3), addDays(d, 90));
-  const latestSample = arrival => { let d = addDays(arrival, -85); while (afterSample(d) > arrival) d = addDays(d, -1); return d; };
+  // The wait ends when the certificate is signed (EU, Switzerland) or the journey starts (Great Britain), so arrival is a day later at the earliest.
+  const latestSample = arrival => { let d = addDays(arrival, -85); while (addDays(afterSample(d), 1) > arrival) d = addDays(d, -1); return d; };
 
   // The entry rule for a pair of countries, or null when we have not checked the destination.
   // doc: 'passport' means a pet passport is accepted from this origin; 'cert' means a health certificate is needed.
@@ -68,7 +69,7 @@
     const dog = v.species === 'dog';
     return { from: v.from, to: v.to, pair: v.from + '-' + v.to, route: routeOf(v.from, v.to), species: v.species, pets: +v.pets, age: v.age, arrival: v.arrival, chip: v.chip === 'yes', rabies: v.rabies === 'yes', rabiesDate: v.rabiesDate,
       passport: v.passport === 'yes', driving: v.drive === 'anyway', canDrive: v.drive !== 'no', km: Math.min(9999, Math.max(1, Math.round(+v.km) || 800)), size: v.size, blood: v.blood === 'yes', bloodDate: v.bloodDate,
-      apart: !!v.apart, ownership: !!v.ownership, snub: dog && !!v.snub, banned: dog && !!v.banned };
+      apart: !!v.apart, ownership: !!v.ownership, lived: !!v.thirdCountry, snub: dog && !!v.snub, banned: dog && !!v.banned };
   }
 
   // Dates exist only where the authority states the waiting times.
@@ -77,7 +78,7 @@
     const arrival = parse(f.arrival) === null ? null : f.arrival;
     // A saved journey keeps the day it was made, so notice periods do not start again every day. Overdue steps are flagged on their own.
     const start = parse(input.start) !== null && input.start < today ? input.start : today;
-    if (!r || r.refused || r.unsure) return { known: false, earliest: null, arrival, feasible: false };
+    if (!r || r.refused || r.unsure || f.lived) return { known: false, earliest: null, arrival, feasible: false };
     let earliest = today;
     if (['gb', 'eu', 'ch'].includes(r.set)) earliest = later(earliest, addDays(vacc, 22));
     if (south(r)) {
@@ -86,7 +87,7 @@
       if (r.group === 2) earliest = later(earliest, r.set === 'au' ? addDays(start, 180) : addMonths(start, 6));
       if (r.group === 3 && r.set === 'au') earliest = later(earliest, addDays(f.bloodOk ? f.bloodDate : later(today, addDays(vacc, 21)), 180));
       if (r.group === 3 && r.set === 'nz') earliest = later(earliest, later(addMonths(vacc, 6), addMonths(f.bloodOk ? f.bloodDate : today, 6)));
-    } else if (r.blood) earliest = later(earliest, (r.set === 'us' ? d => addDays(d, 28) : afterSample)(f.bloodOk ? f.bloodDate : later(today, addDays(vacc, 30))));
+    } else if (r.blood) earliest = later(earliest, (r.set === 'us' ? d => addDays(d, 28) : d => addDays(afterSample(d), 1))(f.bloodOk ? f.bloodDate : later(today, addDays(vacc, 30))));
     if (r.set === 'ch' && r.blood) earliest = later(earliest, addDays(start, 21)); // notice for the permit
     if (r.worm && f.species === 'dog') earliest = later(earliest, addDays(start, 1));
     return { known: true, earliest, arrival, feasible: arrival !== null && arrival >= earliest };
@@ -141,28 +142,30 @@
     const f = facts(input, today), r = f.rule, known = dates(f, today).known, a = parse(f.arrival) === null ? null : f.arrival;
     if (!r || (known && !a) || blockers(f).length) return [];
     const dog = f.species === 'dog', out = [], gb = r.set === 'gb', ca = r.set === 'ca', ch = r.set === 'ch', us = r.set === 'us';
-    if (south(r)) return southSteps(f, today, a);
+    if (south(r)) return known ? southSteps(f, today, a) : [];
     if (r.set === 'lk') return lankaSteps(dog);
     const at = n => known ? addDays(a, n) : null;
     const add = (from, to, title, text, source, done) => out.push({ from, to, title, text, source, done: !!done });
     const lastSample = known && r.blood ? (us ? at(-28) : latestSample(a)) : null;
+    // First day an official vet can sign the certificate: in the last 10 days, but not before the sample is old enough.
+    const sign = known && r.blood && !us ? later(at(-10), afterSample(f.bloodOk ? f.bloodDate : lastSample)) : at(-10), signTo = r.blood ? at(-1) : at(0);
     const main = us ? 'usHigh' : gb ? 'gbRabies' : ca ? 'cfia' : ch ? 'chRules' : 'euTravel';
     if (r.rabies) add(null, f.rabiesOk ? f.rabiesDate : !known ? null : r.blood ? addDays(lastSample, -30) : at(ca ? -4 : -22), 'Microchip, then rabies vaccination',
       f.rabiesOk ? 'Done. Keep boosters up to date: a gap means starting again.'
         : ca ? 'Have the certificate written in English or French. The Canadian policy names no waiting time, but do not leave it this late.'
         : 'The chip goes in first or on the same visit. ' + (r.blood ? 'The blood test can follow after 30 days.' : 'Then wait at least 21 full days. Some vaccines need longer, so ask your vet.'), main, f.rabiesOk);
     if (r.blood) add(null, f.bloodOk ? f.bloodDate : lastSample, 'Rabies blood test',
-      f.bloodOk ? 'Done. Keep the laboratory report.' : us ? 'Sample at least 30 days after the first valid vaccination and at least 28 days before entry, sent to a CDC-approved laboratory. Without a valid result the dog must stay 28 days in quarantine.' : 'Sample at least 30 days after the vaccination, sent to an EU-approved laboratory. The result must be 0.5 IU/ml or more. Then wait ' + (gb ? '3 months from the sample date.' : ch ? '3 months from the sample date. The certificate form also asks for 90 days between sample and certificate.' : 'at least 90 days before the health certificate is issued.'), us ? 'usHigh' : gb ? 'gbBlood' : ch ? 'chLaw' : 'euEntry', f.bloodOk);
+      f.bloodOk ? 'Done. Keep the laboratory report.' : us ? 'Sample at least 30 days after the first valid vaccination and at least 28 days before entry, sent to a CDC-approved laboratory. Without a valid result the dog must stay 28 days in quarantine.' : 'Sample at least 30 days after the vaccination, sent to an EU-approved laboratory. The result must be 0.5 IU/ml or more. Then wait ' + (gb ? '3 months from the sample date before you travel.' : ch ? '3 months from the sample date. The certificate form also asks for 90 days between sample and certificate.' : 'at least 90 days: the health certificate cannot be signed earlier.') + ' This is the last possible day. Go a week or two earlier, because the laboratory, the signature, the official stamp and the journey take time.', us ? 'usHigh' : gb ? 'gbBlood' : ch ? 'chLaw' : 'euEntry', f.bloodOk);
     if (ch && r.blood) add(null, at(-21), 'Swiss import permit for direct flights', 'Pets from high-risk countries that fly straight to Switzerland with their owner need a permit from the veterinary office. Apply online at least 21 days ahead.', 'chPermit');
     if (f.route === 'lk-gb') add(null, at(-28), 'Export permit and cargo booking', 'Ask Sri Lanka’s animal health department (DAPH) for the current steps. Book cargo space, a crate and a UK customs agent.', 'daph');
     else if (f.route === 'gb-ca') add(null, at(-30), 'Ask the airline for a pet place', 'Do this before you pay for your own ticket. Ask about your aircraft, crate size and the season.', 'aircanada');
     if (!f.route && gb) add(null, at(-30), 'Book an approved way in', 'Only certain routes and companies may bring pets in, except from Ireland. Ask the carrier for a pet place before you book your own ticket.', 'gbRoutes');
     if (r.doc === 'passport') add(null, at(-22), 'Pet passport', f.passport ? 'You have one. Check that chip number and vaccination are entered.' : 'An authorised vet issues it and enters the chip and the vaccination.', gb ? 'gbDoc' : ch ? 'chRules' : 'euTravel', f.passport);
     if (gb) add(null, at(-14), 'Apply for transfer of residence relief', 'Pets moved for private reasons can qualify. Apply before your belongings leave. The general rule asks for 12 months lived outside the UK.', 'tor');
-    if (gb && r.doc === 'cert') add(at(-10), at(0), 'Great Britain pet health certificate', 'An official vet signs it. Your pet must arrive within 10 days of the issue date.', 'gbCert');
+    if (gb && r.doc === 'cert') add(sign, signTo, 'Great Britain pet health certificate', 'An official vet signs it. Your pet must arrive within 10 days of the issue date.', 'gbCert');
     if (gb && f.from === 'AU' && !dog) add(null, at(-10), 'Hendra virus certificate', 'Cats from Australia need an official certificate that they had no exposure in the 60 days before leaving.', 'gbDoc');
     if (gb && f.from === 'MY') add(at(-10), at(0), 'Nipah virus test and certificate', 'Pets from Peninsular Malaysia need official proof of no contact with pigs for 60 days and a negative blood test no more than 10 days before departure.', 'gbDoc');
-    if (r.set === 'eu' && r.doc === 'cert') add(at(-10), at(0), 'EU animal health certificate', 'An official vet in the country you leave signs it, no more than 10 days before the check on arrival.', 'euEntry');
+    if (r.set === 'eu' && r.doc === 'cert') add(sign, signTo, 'EU animal health certificate', 'An official vet in the country you leave signs it, no more than 10 days before the check on arrival.' + (r.blood ? ' The blood sample must be at least 90 days old on the day of the signature.' : ''), 'euEntry');
     if (ch && r.doc === 'cert') add(null, null, 'Health certificate for Switzerland', 'The authorities of the country you leave issue it. A pet that already has a valid Swiss or EU pet passport may not need one.', 'chRules');
     if (us) {
       if (dog && !r.blood) add(null, at(-3), 'Microchip and CDC dog form', 'The dog needs a microchip that a universal scanner can read. Fill in the free online form and keep the receipt. The receipt lasts 6 months. The CDC asks for no rabies proof from this origin, but your state or airline may.', 'usLow');
