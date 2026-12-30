@@ -45,12 +45,14 @@
     lhCabin: { name: 'Lufthansa: animals in the cabin', url: 'https://www.lufthansa.com/dk/en/tiere-als-handgepaeck', read: '2026-12-29' },
     clicktrans: { name: 'Clicktrans: what animal transport costs', url: 'https://clicktrans.de/info/was-kostet-ein-tiertransport', read: null },
     au3: { name: 'Australian Department of Agriculture: step-by-step guides', url: 'https://www.agriculture.gov.au/biosecurity-trade/cats-dogs/how-to-import/step-by-step-guides', read: null, official: true },
+    auCert: { name: 'Australian Department of Agriculture: approved countries without a certificate', url: 'https://www.agriculture.gov.au/cats-dogs/step-by-step-guides', read: null, official: true },
     au2Dog: { name: 'Australian Department of Agriculture: dogs from Group 2 countries', url: 'https://www.agriculture.gov.au/biosecurity-trade/cats-dogs/step-by-step-guides/category-2-step-by-step-guide-for-dogs', read: null, updated: '2026-08-06', official: true },
     au2Cat: { name: 'Australian Department of Agriculture: cats from Group 2 countries', url: 'https://www.agriculture.gov.au/biosecurity-trade/cats-dogs/how-to-import/step-by-step-guides/category2-step-by-step-guide-for-cats', read: null, updated: '2026-07-23', official: true },
     auFees: { name: 'Australian Department of Agriculture: fees 2026-27', url: 'https://www.agriculture.gov.au/sites/default/files/documents/2026-27-fees-charges.pdf', read: null, updated: '2026-07-01', official: true },
-    usWorm: { name: 'USDA: animal health status of regions', url: 'https://www.aphis.usda.gov/regionalization-evaluation-services/region-health-status', read: '2026-12-29', official: true },
-    chPermit: { name: 'Swiss federal eGovernment portal: entry permit for pets from rabies-risk countries', url: 'https://www.egov.swiss/en/import-export/application-dogs-cats-ferrets', read: null, official: true },
-    chLaw: { name: 'Swiss pet import ordinance (SR 916.443.14), version of 16 September 2024', url: 'https://www.fedlex.admin.ch/eli/cc/2014/755/de', read: null, official: true },
+    usWorm: { name: 'USDA: animal health status of regions', url: 'https://www.aphis.usda.gov/regionalization-evaluation-services/region-health-status', read: '2026-12-30', official: true },
+    usWormMx: { name: 'USDA: import alert on screwworm in Mexico', url: 'https://www.aphis.usda.gov/sites/default/files/import-alert-nws-mexico.pdf', read: null, updated: '2025-07-09', official: true }, // copy of 23 October 2026
+    chPermit: { name: 'Swiss federal eGovernment portal: entry permit for pets from rabies-risk countries', url: 'https://www.egov.swiss/en/import-export/application-dogs-cats-ferrets', read: '2026-12-30', official: true },
+    chLaw: { name: 'Swiss pet import ordinance (SR 916.443.14), article 15 as of 15 November 2026, copy on justement.ch', url: 'https://justement.ch/de/doc/act/ch/916_443_14/chap_2/sec_2/art_15', read: '2026-12-30' }, // Fedlex itself could not be read
     chDogs: { name: 'Swiss foreign ministry: animals', url: 'https://www.eda.admin.ch/en/animals', read: '2026-12-18', official: true },
     chDocked: { name: 'FSVO: dogs with docked tails or cropped ears', url: 'https://www.blv.admin.ch/dam/en/sd-web/f5q4AHXO7rCo/fragen-antworten-rund-um-coupierte-hunde-db.pdf', read: '2026-12-14', official: true },
     lkQuar: { name: 'Sri Lanka DAPH: quarantine', url: 'https://daph.gov.lk/services/Quar', read: null, official: true },
@@ -66,7 +68,7 @@
     lkDog: { name: 'Australian government: dogs to Sri Lanka', url: 'https://micor.agriculture.gov.au/live-animals/sri_lanka/dogs', read: null, official: true },
     daphIn: { name: 'Sri Lanka DAPH: import', url: 'https://daph.gov.lk/services/imp1', read: null, official: true },
     relo: { name: 'ReloAdvisor: pet relocation costs 2026', url: 'https://blog.reloadvisor.org/en/guides/advice/international-pet-relocation-costs-guide', read: null },
-    aircanada: { name: 'Air Canada: travelling with your pet', url: 'https://www.aircanada.com/de/en/ado/home/plan/special-assistance/pets.html', read: null },
+    aircanada: { name: 'Air Canada: travelling with your pet', url: 'https://www.aircanada.com/de/en/ado/home/plan/special-assistance/pets.html', read: '2026-12-30' },
     fetchapet: { name: 'Fetchapet: pet travel to Canada', url: 'https://fetchapet.co.uk/pet-export/canada.html', read: null, updated: '2024-05-23' },
     ladyhaye: { name: 'Ladyhaye: international pet shipping costs', url: 'https://ladyhaye.co.uk/blog/international-pet-shipping-costs-uk/', read: null, updated: '2026-12-07' },
     ages: { name: 'AGES: rabies antibody testing', url: 'https://www.ages.at/en/animal/animal-health/animal-health-services/current-offers/rabies-antibody-testing-for-pets', read: '2026-12-29', official: true },
@@ -281,7 +283,9 @@
     3: set('AG AR AT BS BE BM BN BG CA KY CL HR CY CZ DK GL EE FI FR DE GI GR HK HU IE IL IT JM KW LV LI LT LU MO MT MC ME NL MP NO PL PT PR QA RE KN LC VC RS SC SK SI ZA KR ES SE CH TW TT AE GB US UY VG VI') };
   const nzGroup = { 1: set('AU CC NF'), 2: set('AS BH BB CX CK FK FJ PF GU IS JP KI MH MU FM NR NC NU PW PG PN SG SB TO TV VU WF WS'),
     3: set('AG AR AW AT BS BE BM VG BN BG BQ CA KY CL HR CW CY CZ DK EE FI FR DE GI GR GL HK HU IE IL IT JM KR KW LV LI LT LU MO MY MT MC ME NL MP NO PL PT PR QA RE RS SC SK SI SX ZA ES KN LC VC SE CH TW TT AE GB US UY VI') };
-  // USDA list of regions affected with screwworm, page of 16 December 2026. Mexico has a separate restriction; in Chile only Easter Island is named.
+  // Approved by Australia, but its step-by-step page (undated copy) names no agreed health certificate for them, and without one a pet cannot leave from there.
+  const auNoCert = set('CX CK IS KI FM NR NU PW TV WF AG BS BM GI JM SC KN LC VC VG');
+  // USDA list of regions affected with screwworm, page of 16 December 2026. Mexico is not on it, but dogs from there need the same check under a separate import alert; in Chile only Easter Island is named.
   const screwworm = set('AO AR AW BH BD BZ BJ BO BW BR BN BF BI KH CM CF CN CO CR CI CU CD DO EC SV GQ ER ET GF GA GM GH GT GN GW GY HT HN HK IN ID IR IQ JM KE KW LA LS LR MO MW MY ML MR MZ MM NA NI NG OM PW PA PG PY PE PH QA CG RW SA SN SL SG ZA LK SR TW TZ TH TL TG TT UG AE UY VE VN YE ZM ZW');
   const wormFree = set('FI IE MT NO');
 
@@ -295,5 +299,5 @@
     NO: ['Norwegian Food Safety Authority: travelling with pets', 'https://mattilsynet.no/en/animals/guide-travelling-with-pets-to-norway', 'Norway has strict rules for former stray animals.']
   };
   const countries = 'AF AL DZ AS AD AO AI AG AR AM AW AC AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BR VG BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU MK MP NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VA VE VN VI WF EH YE ZM ZW'.split(' ');
-  return { flight, moverPrice, road, land, auGroup, nzGroup, screwworm, general, eu, passport, euListed, gbListed, euTerritory, usHigh, usTerritory, wormFree, authorities, countries, checked: '2026-12-30', sources, rates, routes };
+  return { flight, moverPrice, road, land, auGroup, auNoCert, nzGroup, screwworm, general, eu, passport, euListed, gbListed, euTerritory, usHigh, usTerritory, wormFree, authorities, countries, checked: '2026-12-30', sources, rates, routes };
 });

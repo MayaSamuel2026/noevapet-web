@@ -81,7 +81,7 @@
     $('related').innerHTML = window.relatedGuides(i.from, i.to, i.species).map(g => '<a class="gc" href="' + g[0] + '.html"><h3>' + esc(g[1]) + '</h3><p>' + esc(g[2]) + '</p></a>').join('');
     if (off) return;
     const use = d.known ? '<button type="button" class="plain use" data-d="' + d.earliest + '">Show the steps for this date</button>' : '', w = $('when'); w.className = 'when' + (d.feasible || d.arrival === null ? '' : ' bad');
-    if (!d.known) { w.className = 'when'; w.innerHTML = '<span>Earliest arrival</span><b>Ask the authority</b><p>' + (i.lived ? 'It depends on where your pet has lived.' : 'The official pages do not agree, so we calculate no date.') + '</p>'; }
+    if (!d.known) { w.className = 'when'; w.innerHTML = '<span>Earliest arrival</span><b>Ask the authority</b><p>' + (i.lived ? 'It depends on where your pet has lived.' : rule.noCert ? 'Australia names no agreed health certificate for this country.' : 'The official pages do not agree, so we calculate no date.') + '</p>'; }
     else w.innerHTML = '<span>' + (confirmed || f.rabiesOk ? 'Earliest arrival by the rules' : 'Earliest arrival if you start from zero today') + '</span><b>' + day(d.earliest) + '</b><p>' + (d.arrival === null ? 'Vet and booking times come on top. ' + use : d.feasible ? 'Your planned date, ' + day(d.arrival) + ', works on paper. Vet and booking times come on top.' : 'Your planned date, ' + day(d.arrival) + ', is too early for ' + (rule.set === 'nz' && d.arrival < '2027-04-01' ? 'the new rules.' : 'the rules.')) + '</p>';
     const c = P.costs(i, today, cur, own(i.pair));
     $('cmp').textContent = V.compare(c, cur); $('cards').innerHTML = V.cards(c, i, cur);

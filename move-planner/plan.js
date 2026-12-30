@@ -32,7 +32,7 @@
     if (to === 'AU' || to === 'NZ') {
       const groups = to === 'AU' ? data.auGroup : data.nzGroup, group = +Object.keys(groups).find(g => groups[g].has(from)) || 0, s = to.toLowerCase();
       if (to === 'AU' && (from === 'NF' || from === 'CC')) return null; // own rules, not read
-      return { set: s, group, refused: !group, doc: 'cert', rabies: group === 3, blood: group === 3, worm: false };
+      return { set: s, group, refused: !group, noCert: to === 'AU' && data.auNoCert.has(from), doc: 'cert', rabies: group === 3, blood: group === 3, worm: false };
     }
     if (to === 'LK') return { set: 'lk', unsure: true, doc: 'cert', blood: false, worm: false };
     if (to === 'CA') return { set: 'ca', doc: 'cert', blood: false, worm: false };
@@ -78,7 +78,7 @@
     const arrival = parse(f.arrival) === null ? null : f.arrival;
     // A saved journey keeps the day it was made, so notice periods do not start again every day. Overdue steps are flagged on their own.
     const start = parse(input.start) !== null && input.start < today ? input.start : today;
-    if (!r || r.refused || r.unsure || f.lived) return { known: false, earliest: null, arrival, feasible: false };
+    if (!r || r.refused || r.unsure || r.noCert || f.lived) return { known: false, earliest: null, arrival, feasible: false };
     let earliest = today;
     if (['gb', 'eu', 'ch'].includes(r.set)) earliest = later(earliest, addDays(vacc, 22));
     if (south(r)) {
@@ -114,6 +114,7 @@
     if (blockers(f).length) return { level: 'stop', title: 'Get official advice first', text: 'Your answers fall outside an ordinary pet move, so we show no cost or dates.' };
     if (f.cover === 'open') return { level: 'open', title: 'We have not checked this country yet', text: 'We show no rules or dates for it, because a wrong rule can leave a pet refused or in quarantine. ' + (priced(f.from, f.to) ? 'We did find a published mover price. ' : '') + 'You can still use the quote brief and compare your own prices below.' };
     if (f.cover === 'unsure') return { level: 'part', title: 'Possible, but get the rules in writing', text: 'Sri Lanka changed its rules in 2026, and some official pages still show older ones. We show the main steps without a calendar. Get the current conditions from its animal health department before you book.' };
+    if (f.rule.noCert) return { level: 'part', title: 'Ask Australia before you do anything', text: 'Australia approves the country you leave, but its page names no agreed health certificate for it. Without one, your pet cannot travel directly from there. We show no dates until the authority confirms.' };
     if (south(f.rule)) {
       const land = f.rule.set === 'au' ? 'Australia' : 'New Zealand';
       return f.rule.group === 1
@@ -142,6 +143,7 @@
     const f = facts(input, today), r = f.rule, known = dates(f, today).known, a = parse(f.arrival) === null ? null : f.arrival;
     if (!r || (known && !a) || blockers(f).length) return [];
     const dog = f.species === 'dog', out = [], gb = r.set === 'gb', ca = r.set === 'ca', ch = r.set === 'ch', us = r.set === 'us';
+    if (r.noCert) return [{ from: null, to: null, title: 'Ask the Australian authority about a certificate', text: 'Ask in writing whether a health certificate now exists for the country you leave. If not, the usual way is to live with your pet for at least 180 days in an approved country that has one, and to meet that country’s conditions.', source: 'auCert', done: false }];
     if (south(r)) return known ? southSteps(f, today, a) : [];
     if (r.set === 'lk') return lankaSteps(dog);
     const at = n => known ? addDays(a, n) : null;
@@ -155,7 +157,7 @@
         : ca ? 'Have the certificate written in English or French. The Canadian policy names no waiting time, but do not leave it this late.'
         : 'The chip goes in first or on the same visit. ' + (r.blood ? 'The blood test can follow after 30 days.' : 'Then wait at least 21 full days. Some vaccines need longer, so ask your vet.'), main, f.rabiesOk);
     if (r.blood) add(null, f.bloodOk ? f.bloodDate : lastSample, 'Rabies blood test',
-      f.bloodOk ? 'Done. Keep the laboratory report.' : us ? 'Sample at least 30 days after the first valid vaccination and at least 28 days before entry, sent to a CDC-approved laboratory. Without a valid result the dog must stay 28 days in quarantine.' : 'Sample at least 30 days after the vaccination, sent to an EU-approved laboratory. The result must be 0.5 IU/ml or more. Then wait ' + (gb ? '3 months from the sample date before you travel.' : ch ? '3 months from the sample date. The certificate form also asks for 90 days between sample and certificate.' : 'at least 90 days: the health certificate cannot be signed earlier.') + ' This is the last possible day. Go a week or two earlier, because the laboratory, the signature, the official stamp and the journey take time.', us ? 'usHigh' : gb ? 'gbBlood' : ch ? 'chLaw' : 'euEntry', f.bloodOk);
+      f.bloodOk ? 'Done. Keep the laboratory report.' : us ? 'Sample at least 30 days after the first valid vaccination and at least 28 days before entry, sent to a CDC-approved laboratory. Without a valid result the dog must stay 28 days in quarantine.' : 'Sample at least 30 days after the vaccination, sent to an EU-approved laboratory. The result must be 0.5 IU/ml or more. Then wait ' + (gb ? '3 months from the sample date before you travel.' : ch ? 'at least 90 days, as Swiss law has said since 15 November 2026. The permit page still asks for 3 months, and the certificate form for 90 days before it is signed, so we count whichever is longest.' : 'at least 90 days: the health certificate cannot be signed earlier.') + ' This is the last possible day. Go a week or two earlier, because the laboratory, the signature, the official stamp and the journey take time.', us ? 'usHigh' : gb ? 'gbBlood' : ch ? 'chLaw' : 'euEntry', f.bloodOk);
     if (ch && r.blood) add(null, at(-21), 'Swiss import permit for direct flights', 'Pets from high-risk countries that fly straight to Switzerland with their owner need a permit from the veterinary office. Apply online at least 21 days ahead.', 'chPermit');
     if (f.route === 'lk-gb') add(null, at(-28), 'Export permit and cargo booking', 'Ask Sri Lanka’s animal health department (DAPH) for the current steps. Book cargo space, a crate and a UK customs agent.', 'daph');
     else if (f.route === 'gb-ca') add(null, at(-30), 'Ask the airline for a pet place', 'Do this before you pay for your own ticket. Ask about your aircraft, crate size and the season.', 'aircanada');
@@ -175,7 +177,7 @@
         add(null, at(-3), 'CDC dog form', 'Fill in the free online form for each dog. The airport must match your facility booking.', 'usHigh');
       }
       if (dog && data.screwworm.has(f.from)) add(at(-5), at(0), 'Screwworm check', 'Your country is on the US farm department’s list. An official vet must inspect the dog and certify it within 5 days before it leaves.', 'usWorm');
-      if (dog && f.from === 'MX') add(at(-5), at(0), 'Screwworm check: ask first', 'The US list we read does not name Mexico as affected, but shows a separate screwworm restriction for it. Ask the US farm department what applies to pet dogs.', 'usWorm');
+      if (dog && f.from === 'MX') add(at(-5), at(0), 'Screwworm certificate', 'A vet approved by Mexico’s animal health authority SENASICA must inspect the dog within 5 days before it leaves and sign a certificate that it is free of screwworm. Only approved vets count, so find one early.', 'usWormMx');
       if (dog && f.from === 'CL') add(at(-5), at(0), 'Screwworm check, only from Easter Island', 'The US list names Easter Island, not the rest of Chile. Dogs from there need an official vet’s inspection within 5 days before they leave.', 'usWorm');
       add(null, at(-14), 'Ask your state and airline', 'States and airlines can ask for a health certificate or rabies vaccination. Hawaii and Guam have their own quarantine rules, which this plan does not cover.', dog ? 'usCats' : 'usdaCats');
     }

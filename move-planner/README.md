@@ -24,11 +24,12 @@ Still open
 - Prices for single items come from few companies each, and some are from 2024 or 2025 (MoveHub, Advance Moves). Replace them when newer ones are found. Air France's pet page could not be read.
 - Read every source on the live page. The draft used stored page copies, some without a date. On 29 December 2026 the undated and older pages were read a second time.
 - Air Canada's restriction table does not name the UK. Ask the airline to confirm UK departures all the same.
-- Australia: recheck both approved-country lists, because an origin missing from them is refused. Norfolk Island and Cocos Islands to Australia are not covered.
+- Australia: both approved-country lists match the official pages (30 December 2026). Its step-by-step page, in an undated copy, says 20 approved countries have no agreed health certificate (`auNoCert`): these get one question to ask and no dates. Other copies do not show that list, so confirm it on the live page. Norfolk Island and Cocos Islands to Australia are not covered.
 - New Zealand: prices of the three approved quarantine facilities.
 - Sri Lanka: read the DAPH health requirements for dogs and cats in force since 1 January 2026 (https://daph.gov.lk/files/uploads/pdf_document/0-1767258605.pdf and 0-1767258721.pdf). The site did not answer. Until then: main steps, no dates.
 - SWISS and Lufthansa do not define their price zones on the pages read; Canada as "long-haul" is our reading.
-- Switzerland from high-risk countries: 30 days, then 3 months after the sample, from the ordinance as of 16 September 2024 and the federal application page. A newer version of the ordinance is listed for November 2026; read it on Fedlex. USA: recheck the screwworm list, and Mexico in particular.
+- Switzerland from high-risk countries: article 15 as in force since 15 November 2026 asks for 90 days between sample and entry (read in the copy on justement.ch; Fedlex refuses automated reading). The federal application page still says 3 months. The planner counts the longer of the two. Confirm on Fedlex.
+- USA: dogs from Mexico need a certificate from a SENASICA-approved vet (USDA import alert updated 9 July 2025, copy of 23 October 2026).
 - Fetchapet's UK to Canada prices are from a page last changed in May 2024.
 - `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` redraw the logo mark in white and coral on teal. Give a changed image a new file name, because browsers keep the old one (`img/noevapet-logo.png`).
 - Fonts are stored in `fonts/` (SIL Open Font License).
