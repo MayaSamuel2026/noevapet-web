@@ -56,6 +56,7 @@
     chDocked: { name: 'FSVO: dogs with docked tails or cropped ears', url: 'https://www.blv.admin.ch/dam/en/sd-web/f5q4AHXO7rCo/fragen-antworten-rund-um-coupierte-hunde-db.pdf', read: '2026-12-14', official: true },
     lkLimit: { name: 'Sri Lanka Customs: import tariff guide 2026', url: 'https://www.customs.gov.lk/wp-content/uploads/2026/06/Preamble%20intergrated.pdf', read: '2026-12-30', official: true },
     ukLkDog: { name: 'UK government: notes for certificate 6310, dogs to Sri Lanka', url: 'https://assets.publishing.service.gov.uk/media/65ae42720ff90c000f955f32/6310NFG.pdf', read: '2026-12-09', official: true }, // revised 13 December 2023
+    deLk: { name: 'German Foreign Office: travel advice for Sri Lanka', url: 'https://www.auswaertiges-amt.de/de/service/laender/srilanka-node/srilankasicherheit-212254', read: '2026-12-30', official: true },
     lkQuar: { name: 'Sri Lanka DAPH: quarantine', url: 'https://daph.gov.lk/services/Quar', read: null, official: true },
     lkClear: { name: 'Sri Lanka DAPH: veterinary regulatory affairs', url: 'https://daph.gov.lk/divisions/veterinary_regulatory_affair', read: null, official: true },
     nzSites: { name: 'New Zealand MPI: registered quarantine facilities', url: 'https://www.mpi.govt.nz/resources-and-forms/registers-and-lists/registered-quarantine-facilities', read: null, official: true },

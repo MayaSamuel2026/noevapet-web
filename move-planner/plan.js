@@ -245,11 +245,11 @@
     const src = dog ? 'lkDog' : 'lkCat', step = (title, text, source, done) => ({ from: null, to: null, title, text, source: source || src, done: !!done });
     return [
       step('Ask for written permission', 'Sri Lanka’s animal health department issues approval letters for dogs and cats before they travel. Apply through its import page and wait for the written answer before you book.', 'lkClear'),
-      step('Microchip and vaccinations', 'An ISO microchip, and valid vaccinations against rabies and the usual ' + (dog ? 'dog' : 'cat') + ' diseases.'),
-      ...(dog ? [step('Blood tests for dogs', 'Negative results for leishmania and heartworm within one month before departure. British notes also ask for a Babesia test. Ask which apply to you.')] : []),
+      step('Microchip and vaccinations', 'An ISO microchip, with its number on every paper. Valid vaccinations against rabies, ' + (dog ? 'distemper, parvovirus, infectious hepatitis and leptospirosis.' : 'calicivirus, herpesvirus and panleukopenia.')),
+      ...(dog ? [step('Blood tests for dogs', 'Negative results for leishmania and heartworm, both antigen and microfilariae, within one month before departure. A test can fall away if your country is officially free of the disease. British notes also ask for a Babesia test, the Australian page does not. Ask which apply to you.')] : []),
       step('Parasite treatment', 'Against ticks, fleas and worms within 14 days before departure.' + (dog ? ' British notes ask for it within 7 days, so the last week suits both.' : '')),
       step('Health certificate', 'An official vet issues it within 10 days before export.'),
-      step('Arrival', 'Tell the quarantine office before you travel. Sri Lankan law sets at least 30 days of quarantine for every imported animal. ' + (dog ? 'Ask whether your dog can spend it at home.' : 'The conditions for cats from Australia allow it at home. Ask whether yours can too.'), 'lkQuar')
+      step('Arrival', 'Tell the quarantine office before you travel. Sri Lankan law sets at least 30 days of quarantine for every imported animal. ' + (dog ? 'Ask whether your dog can spend it at home.' : 'The conditions for cats from Australia allow it at home. Ask whether yours can too.') + ' Carry the original certificate, vaccination and treatment records and your passport.', 'lkQuar')
     ];
   }
 
