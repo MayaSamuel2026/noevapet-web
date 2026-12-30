@@ -52,7 +52,7 @@
     usWorm: { name: 'USDA: animal health status of regions', url: 'https://www.aphis.usda.gov/regionalization-evaluation-services/region-health-status', read: '2026-12-30', official: true },
     usWormMx: { name: 'USDA: import alert on screwworm in Mexico', url: 'https://www.aphis.usda.gov/sites/default/files/import-alert-nws-mexico.pdf', read: null, updated: '2025-07-09', official: true }, // copy of 23 October 2026
     chPermit: { name: 'Swiss federal eGovernment portal: entry permit for pets from rabies-risk countries', url: 'https://www.egov.swiss/en/import-export/application-dogs-cats-ferrets', read: '2026-12-30', official: true },
-    chLaw: { name: 'Swiss pet import ordinance (SR 916.443.14), article 15 as of 15 November 2026, copy on justement.ch', url: 'https://justement.ch/de/doc/act/ch/916_443_14/chap_2/sec_2/art_15', read: '2026-12-30' }, // Fedlex itself could not be read
+    chLaw: { name: 'Swiss pet import ordinance (SR 916.443.14), article 15 in force since 15 November 2026', url: 'https://www.fedlex.admin.ch/eli/cc/2014/755/de', read: '2026-12-30', official: true }, // text supplied by the owner on this date; the same as the copy on justement.ch
     chDogs: { name: 'Swiss foreign ministry: animals', url: 'https://www.eda.admin.ch/en/animals', read: '2026-12-18', official: true },
     chDocked: { name: 'FSVO: dogs with docked tails or cropped ears', url: 'https://www.blv.admin.ch/dam/en/sd-web/f5q4AHXO7rCo/fragen-antworten-rund-um-coupierte-hunde-db.pdf', read: '2026-12-14', official: true },
     lkLimit: { name: 'Sri Lanka Customs: import tariff guide 2026', url: 'https://www.customs.gov.lk/wp-content/uploads/2026/06/Preamble%20intergrated.pdf', read: '2026-12-30', official: true },
