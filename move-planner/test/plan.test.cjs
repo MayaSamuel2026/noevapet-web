@@ -195,3 +195,4 @@ test('a pet that lived in another country gets no dates, on any route', () => {
   }
   assert.equal(P.answers({ from: 'DE', to: 'GB', species: 'dog', thirdCountry: true }).lived, true);
 });
+test('a date that does not exist is no date', () => { assert.equal(P.parse('2027-02-30'), null); assert.ok(P.parse('2028-02-29')); });

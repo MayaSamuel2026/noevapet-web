@@ -3,7 +3,7 @@
   if (typeof module === 'object') module.exports = make(require('./data.js')); else root.MovePlan = make(root.MOVE_DATA);
 })(typeof self !== 'undefined' ? self : this, function (data) {
   const DAY = 864e5;
-  const parse = d => { const t = /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? Date.parse(d + 'T00:00:00Z') : NaN; return isNaN(t) ? null : t; };
+  const parse = d => { const t = /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? Date.parse(d + 'T00:00:00Z') : NaN; return isNaN(t) || new Date(t).toISOString().slice(0, 10) !== d ? null : t; };
   const iso = t => new Date(t).toISOString().slice(0, 10);
   const addDays = (d, n) => iso(parse(d) + n * DAY);
   // A missing day (30 February) rolls into the next month, which is the cautious direction.
