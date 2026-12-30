@@ -30,6 +30,7 @@ Still open
 - SWISS and Lufthansa do not define their price zones on the pages read; Canada as "long-haul" is our reading.
 - Switzerland from high-risk countries: 30 days, then 3 months after the sample, from the ordinance as of 16 September 2024 and the federal application page. A newer version of the ordinance is listed for November 2026; read it on Fedlex. USA: recheck the screwworm list, and Mexico in particular.
 - Fetchapet's UK to Canada prices are from a page last changed in May 2024.
+- `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` redraw the logo mark in white and coral on teal. Give a changed image a new file name, because browsers keep the old one (`img/noevapet-logo.png`).
 - Fonts are stored in `fonts/` (SIL Open Font License).
 - `legal.html` and `privacy.html` are written. Update both before partners, analytics or a sending form are added.
 - `./release.sh <folder>` builds the public version. It uploads nothing.

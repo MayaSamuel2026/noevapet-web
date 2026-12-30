@@ -4,7 +4,7 @@ set -eu
 out=$1; here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$out/fonts" "$out/img"
 (cd "$here" && node build.cjs)
-cp "$here"/*.js "$here"/site.css "$out/"; cp "$here"/fonts/* "$out/fonts/"; cp "$here"/img/* "$out/img/"
+cp "$here"/*.js "$here"/site.css "$here"/favicon.svg "$here"/favicon.ico "$here"/apple-touch-icon.png "$out/"; cp "$here"/fonts/* "$out/fonts/"; cp "$here"/img/* "$out/img/"
 map=""
 for p in "$here"/*.html; do f=$(basename "$p")
   sed -e '/^<div class="draft">/d' -e '/<meta name="robots" content="noindex,nofollow">/d' -e '/<meta name="claude:search"/d' "$p" > "$out/$f"
