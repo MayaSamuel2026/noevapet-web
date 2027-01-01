@@ -8,6 +8,7 @@ cp "$here"/*.js "$here"/site.css "$here"/favicon.svg "$here"/favicon.ico "$here"
 map=""
 for p in "$here"/*.html; do f=$(basename "$p")
   sed -e '/^<div class="draft">/d' -e '/<meta name="robots" content="noindex,nofollow">/d' -e '/<meta name="claude:search"/d' "$p" > "$out/$f"
+  if grep -q 'data-pending' "$out/$f"; then echo "unfinished paid link or open point in $f" >&2; exit 1; fi
   if grep -qiE 'private draft|noindex,nofollow' "$out/$f"; then echo "draft marks left in $f" >&2; exit 1; fi
   case $f in index.html) map="$map<url><loc>https://noevapet.com/</loc></url>" ;; my-*|legal.html|privacy.html) ;; *) map="$map<url><loc>https://noevapet.com/$f</loc></url>" ;; esac
 done

@@ -78,3 +78,13 @@ test('the disclaimer stands on every guide, the plan, My journeys, the legal not
   for (const f in out) if (f.endsWith('.html')) assert.match(out[f], /<footer>[\s\S]*not official, veterinary or legal advice/, f);
   const j = jour({}, {}); assert.match(S.ics(j, S.view(j, [pet()], T), T).replace(/\r\n /g, ''), /not official advice/);
 });
+
+test('paid links are marked, offer an unpaid link and cannot be released without the real link', () => {
+  const { out } = require('../build.cjs');
+  for (const [f, k] of [['pet-travel-crate.html', 'zooplus'], ['plan.html', 'sirelo']]) {
+    const box = out[f].match(/<aside class="paid"[\s\S]*?<\/aside>/g); assert.equal(box.length, 1); assert.ok(box[0].includes('data-paid="' + k + '"'));
+    assert.match(box[0], /Advertisement, paid link/); assert.match(box[0], /without tracking<\/a>/); assert.match(box[0], /privacy\.html#paid-links/);
+    assert.ok(/ data-pending/.test(box[0]) || /rel="sponsored noopener" href="https:/.test(box[0]));
+  }
+  for (const f of ['legal.html', 'privacy.html']) assert.match(out[f], /id="paid-links"/);
+});
